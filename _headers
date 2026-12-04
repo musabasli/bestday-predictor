@@ -1,0 +1,56 @@
+# Headers for Cloudflare. Cloudflare reads this file from the folder of static files; it is not served. Rules: at most 100, each line at most 2000 characters.
+# Two rules that set the same header are joined with a comma, so only /* sets the security headers below.
+#
+# The Content-Security-Policy fits the page as it is: the page has one inline script, inline styles and inline
+# onclick handlers, so script-src and style-src need 'unsafe-inline'. Everything else is 'self'. There is no
+# connect-src because the page makes no network requests (it falls back to default-src 'self').
+# Tested in Chromium against a full day of use with zero violations (see tests/e2e/shell.e2e.js).
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Strict-Transport-Security: max-age=31536000
+
+# Fonts never change under the same name: cache them for a year.
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The witch art and the song may be replaced, so they get a shorter cache.
+/witch/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/favicon.svg
+  Cache-Control: public, max-age=86400
+/icon-192.png
+  Cache-Control: public, max-age=86400
+/icon-512.png
+  Cache-Control: public, max-age=86400
+/apple-touch-icon.png
+  Cache-Control: public, max-age=86400
+/og.png
+  Cache-Control: public, max-age=86400
+
+/site.webmanifest
+  Content-Type: application/manifest+json
+
+# Keep the *.pages.dev addresses out of search results; only the real domain should be indexed.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+# ---------------------------------------------------------------------------------------------------------
+# SWITCHING ON GOOGLE ADSENSE LATER
+#
+# Google supports only a nonce-based strict policy for AdSense and offers no list of hosts to allow, and
+# a site of plain files cannot make a fresh nonce for every response. Google says looser policies are allowed, so when
+# AdSense goes live replace the Content-Security-Policy line above with this one:
+#
+#   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' https:; media-src 'self'; connect-src 'self' https:; frame-src https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+#
+# Try it first as Content-Security-Policy-Report-Only. Keep Referrer-Policy as strict-origin-when-cross-origin:
+# Google's consent message needs a policy that allows the referrer to cross origins.

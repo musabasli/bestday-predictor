@@ -1,0 +1,11 @@
+# Cloudflare Pages redirects. Pages already serves privacy.html at /privacy and terms.html at /terms,
+# and sends /privacy.html to /privacy. These are the other names people may type or other sites may link to.
+/privacy-policy        /privacy  301
+/privacy-notice        /privacy  301
+/kvkk                  /privacy  301
+/aydinlatma            /privacy  301
+/gizlilik              /privacy  301
+/terms-of-service      /terms    301
+/terms-and-conditions  /terms    301
+/kullanim-kosullari    /terms    301
+/favicon.ico           /icon-192.png  301

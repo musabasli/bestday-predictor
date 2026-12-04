@@ -1,0 +1,10 @@
+{
+  "about": "SHA-256 of the files tools/make-sing.js built witch/sing.webp from, and of the witch/sing.webp it wrote; node tools/make-sing.js --check and tools/make-dist.js compare them",
+  "sha256": {
+    "witch/full.webp": "008ce55be3e50d7841ccb802c7af10f5ef0e968fca567706e28598f63a5f3ce9",
+    "docs/sing/ooh.png": "b12ce524737e20156f56ee5720b67859d470a62491128725680fb8a45f5d6d9a",
+    "docs/sing/oh.png": "af597a0fef7584442b2778913183c812d20b884e9c019fea10e4bac99767db15",
+    "docs/sing/ah.png": "647a388f437d4ebfbe7392cbf3c997a90164e02196288312a6690ee31cf5116d",
+    "witch/sing.webp": "e830d8ff437dc37abc76c7cdce6e07efaa695e3f2ee61774d64caf98a1d80e59"
+  }
+}

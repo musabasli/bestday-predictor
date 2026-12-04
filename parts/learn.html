@@ -1,0 +1,89 @@
+<!-- ============ FACT OR HOCUS POCUS: the round ============ -->
+<section class="screen" id="s-learn" aria-labelledby="lrn-title">
+  <div class="card lrn-sheet">
+    <div class="lrn-top"><button type="button" class="lrn-btn lrn-back" id="lrn-back">Back</button></div>
+    <div class="lrn-head">
+      <span class="lrn-face" id="lrn-face" aria-hidden="true"><img class="lrn-on" data-s="idle" src="witch/idle.webp" alt="" width="64" height="64"><img data-s="thinking" src="witch/thinking.webp" alt="" width="64" height="64"><img data-s="delighted" src="witch/delighted.webp" alt="" width="64" height="64"><img data-s="surprised" src="witch/surprised.webp" alt="" width="64" height="64"></span>
+      <div class="lrn-titles">
+        <h2 id="lrn-title" tabindex="-1">Fact or hocus pocus?</h2>
+        <p class="lrn-label" id="lrn-label">Brew No. 1</p>
+      </div>
+    </div>
+    <ol class="lrn-prog" id="lrn-prog" role="list" aria-label="Your seven claims">
+      <li class="lrn-step" data-s="wait"><span class="lrn-mark" aria-hidden="true">1</span><span class="lrn-sr">Claim 1: waiting</span></li>
+      <li class="lrn-step" data-s="wait"><span class="lrn-mark" aria-hidden="true">2</span><span class="lrn-sr">Claim 2: waiting</span></li>
+      <li class="lrn-step" data-s="wait"><span class="lrn-mark" aria-hidden="true">3</span><span class="lrn-sr">Claim 3: waiting</span></li>
+      <li class="lrn-step" data-s="wait"><span class="lrn-mark" aria-hidden="true">4</span><span class="lrn-sr">Claim 4: waiting</span></li>
+      <li class="lrn-step" data-s="wait"><span class="lrn-mark" aria-hidden="true">5</span><span class="lrn-sr">Claim 5: waiting</span></li>
+      <li class="lrn-step" data-s="wait"><span class="lrn-mark" aria-hidden="true">6</span><span class="lrn-sr">Claim 6: waiting</span></li>
+      <li class="lrn-step" data-s="wait"><span class="lrn-mark" aria-hidden="true">7</span><span class="lrn-sr">Claim 7: waiting</span></li>
+    </ol>
+
+    <div id="lrn-play">
+      <p class="lrn-count" id="lrn-count">Claim 1 of 7</p>
+      <p class="lrn-claim" id="lrn-claim" tabindex="-1"></p>
+      <div class="lrn-choices" id="lrn-choices">
+        <button type="button" class="lrn-btn lrn-choice" id="lrn-fact">Fact</button>
+        <button type="button" class="lrn-btn lrn-choice" id="lrn-myth">Hocus pocus</button>
+      </div>
+      <div class="lrn-how" id="lrn-how" hidden>
+        <h3 class="lrn-howhead">How to play</h3>
+        <ul class="lrn-howlist">
+          <li>Fact means the claim is true. Hocus pocus means it is a myth.</li>
+          <li>Everyone gets the same seven claims today.</li>
+          <li>Your first finish is the one that is saved. Playing again is practice.</li>
+        </ul>
+      </div>
+      <div class="lrn-verdict" id="lrn-verdict" tabindex="-1" role="group" aria-labelledby="lrn-vword" hidden>
+        <p class="lrn-vword" id="lrn-vword"></p>
+        <p class="lrn-vcall" id="lrn-vcall"></p>
+        <p class="lrn-why" id="lrn-why"></p>
+        <p class="lrn-srcline"><span class="lrn-srclabel">Source: </span><span class="lrn-src" id="lrn-src"></span></p>
+        <p class="lrn-remark" id="lrn-remark"></p>
+        <button type="button" class="lrn-btn lrn-next" id="lrn-next">Next claim</button>
+      </div>
+    </div>
+
+    <div id="lrn-result" hidden>
+      <p class="lrn-score" id="lrn-score" tabindex="-1">0 of 7</p>
+      <h3 class="lrn-brew" id="lrn-brew"></h3>
+      <p class="lrn-brewline" id="lrn-brewline"></p>
+      <ol class="lrn-recap" id="lrn-recap" aria-label="Your seven claims again"></ol>
+      <div class="lrn-actions">
+        <button type="button" class="lrn-btn" id="lrn-copy">Copy my result</button>
+        <button type="button" class="lrn-btn" id="lrn-tobook">Open my spellbook</button>
+        <button type="button" class="lrn-btn" id="lrn-again">Play this brew again as practice</button>
+      </div>
+      <p class="lrn-hint lrn-copied" id="lrn-copied" hidden>Copied. Paste it wherever you like.</p>
+      <p class="lrn-hint" id="lrn-share-hint" hidden>Select and copy</p>
+      <textarea class="lrn-share" id="lrn-share" rows="4" readonly hidden aria-label="Your result, ready to copy"></textarea>
+      <h3 class="lrn-sub">Practice a theme</h3>
+      <div class="lrn-themes" id="lrn-themes"></div>
+    </div>
+
+    <p class="lrn-note">General information, not medical or professional advice.</p>
+    <p class="lrn-sr" id="lrn-live" role="status" aria-live="polite" aria-atomic="true"></p>
+  </div>
+</section>
+
+<!-- ============ FACT OR HOCUS POCUS: the spellbook ============ -->
+<section class="screen" id="s-book" aria-labelledby="lrn-book-title">
+  <div class="card lrn-sheet">
+    <div class="lrn-top"><button type="button" class="lrn-btn lrn-back" id="lrn-book-back">Back</button></div>
+    <h2 id="lrn-book-title" tabindex="-1">Your spellbook</h2>
+    <p class="lrn-bookcount" id="lrn-book-count">0 of 70 pages</p>
+    <div class="lrn-bar" id="lrn-book-bar" role="progressbar" aria-labelledby="lrn-book-count" aria-valuemin="0" aria-valuemax="70" aria-valuenow="0"><i id="lrn-book-fill"></i></div>
+    <p class="lrn-bookfull" id="lrn-book-full" hidden></p>
+    <div class="lrn-today" id="lrn-book-today" hidden>
+      <p id="lrn-book-todaytext"></p>
+      <button type="button" class="lrn-btn" id="lrn-book-see">See my brew</button>
+    </div>
+    <details class="lrn-theme lrn-past" id="lrn-past" hidden>
+      <summary><span class="lrn-tname">Past brews</span><span class="lrn-tcount" id="lrn-past-count"></span></summary>
+      <ol class="lrn-pastlist" id="lrn-past-list" aria-label="Your saved brews, newest first"></ol>
+    </details>
+    <div id="lrn-book-themes"></div>
+    <p class="lrn-played" id="lrn-played"></p>
+    <p class="lrn-note">General information, not medical or professional advice.</p>
+  </div>
+</section>

@@ -1,0 +1,20 @@
+{
+  // BestDay: plain files, no code runs on the server. It is its own Worker in the Cloudflare dashboard,
+  // built by the two commands below.
+  // Build command there: node tools/make-dist.js    Deploy command: npx wrangler@4 deploy
+  "name": "bestdaypredictor",
+  "compatibility_date": "2026-11-01",
+
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+
+  // Only the site's own address serves it: no workers.dev address, no preview addresses.
+  "workers_dev": false,
+  "preview_urls": false,
+
+  "routes": [
+    { "pattern": "bestdaypredictor.mxaworks.com", "custom_domain": true }
+  ]
+}

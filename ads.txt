@@ -1,0 +1,7 @@
+# ads.txt for bestdaypredictor.mxaworks.com is intentionally empty until Google AdSense approves the site.
+# BestDay lives on a subdomain of mxaworks.com. Ad buyers read ads.txt from the main domain first
+# (https://mxaworks.com/ads.txt), so the line below has to be published there. This copy is read only when that
+# file names this subdomain with the line: subdomain=bestdaypredictor.mxaworks.com
+# After approval, the line from your AdSense account has this form:
+#   google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+# pub-XXXXXXXXXXXXXXXX is your own publisher id; f08c47fec0942fa0 is Google's certification authority id.

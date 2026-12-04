@@ -1,0 +1,3206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BestDay: tomorrow, predicted</title>
+<!-- @part head -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Grandstander:wght@500;650;700;800&family=Nunito:wght@400;500;600;700;800&display=swap">
+<!-- @end head -->
+<style>
+/* @part fonts-css */
+/* @end fonts-css */
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0a0b0e; --bg2:#101218; --surface:#15181f; --surface2:#1b1f28;
+    --line:#262b36; --line2:#333a48;
+    --txt:#e9ecf2; --mut:#98a1b2; --dim:#6b7486;
+    --amber:#ffb020; --mint:#4ade80; --rose:#f4737f; --violet:#a78bfa;
+    --r:14px;
+  }
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(900px 520px at 80% -10%, rgba(255,176,32,.07), transparent 60%),
+      radial-gradient(700px 500px at 5% 105%, rgba(74,222,128,.055), transparent 60%),
+      var(--bg);
+    color:var(--txt);
+    font:15px/1.6 ui-sans-serif,-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; min-height:100%;
+    display:flex; flex-direction:column; align-items:center;
+    padding:76px 20px 120px;
+  }
+  ::selection{background:rgba(255,176,32,.3)}
+
+  /* ---------- persistent chrome ---------- */
+  #streak{
+    position:fixed; top:16px; left:16px; z-index:60;
+    display:none; align-items:center; gap:9px;
+    background:rgba(21,24,31,.9); backdrop-filter:blur(10px);
+    border:1px solid var(--line); border-radius:99px; padding:8px 15px 8px 10px;
+    font-size:13px; font-weight:600; letter-spacing:.2px;
+  }
+  #streak.on{display:flex}
+  #streak .fl{
+    width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+    background:linear-gradient(150deg,#ffb020,#ff7a3d); color:#2a1500; font-size:12px; font-weight:800;
+    box-shadow:0 0 16px rgba(255,140,40,.4);
+  }
+  #streak small{color:var(--dim);font-weight:500;font-size:11.5px;display:block;letter-spacing:.4px;text-transform:uppercase}
+
+  #timer{
+    position:fixed; right:18px; bottom:18px; z-index:60; display:none;
+    width:250px; background:rgba(21,24,31,.94); backdrop-filter:blur(14px);
+    border:1px solid var(--line2); border-radius:16px; padding:15px;
+    box-shadow:0 18px 50px rgba(0,0,0,.6);
+  }
+  #timer.on{display:block}
+  #timer .lbl{font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+  #timer .cd{font-size:29px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.5px;color:var(--amber)}
+  #timer .at{font-size:12px;color:var(--mut);margin:4px 0 11px}
+  #timer .row{display:flex;gap:6px}
+  #timer button{flex:1;font-size:12px;padding:7px 0}
+
+  /* ---------- layout ---------- */
+  .wrap{width:100%;max-width:660px}
+  .card{
+    background:linear-gradient(180deg,var(--surface),var(--bg2));
+    border:1px solid var(--line); border-radius:20px; padding:34px;
+    box-shadow:0 24px 70px rgba(0,0,0,.45);
+  }
+  .screen{display:none;animation:in .38s cubic-bezier(.2,.7,.3,1)}
+  .screen.on{display:block}
+  @keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  h1{font-size:31px;line-height:1.15;letter-spacing:-.9px;font-weight:700}
+  h2{font-size:21px;line-height:1.3;letter-spacing:-.4px;font-weight:650;margin-bottom:8px}
+  h3{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--dim);font-weight:600}
+  p{color:var(--mut)}
+  .lede{font-size:16px;margin-top:12px}
+  b,strong{color:var(--txt);font-weight:600}
+
+  .brand{display:flex;align-items:center;gap:11px;margin-bottom:22px}
+  .brand .mk{width:34px;height:34px;border-radius:10px;background:linear-gradient(150deg,#ffb020,#ff7a3d);display:grid;place-items:center;color:#2a1500;font-weight:800;font-size:16px;box-shadow:0 0 24px rgba(255,140,40,.3)}
+  .brand .nm{font-weight:700;letter-spacing:-.3px;font-size:16px}
+  .brand .nm span{color:var(--dim);font-weight:400}
+
+  button{
+    font:inherit;font-weight:600;font-size:14px;cursor:pointer;
+    border:1px solid var(--line2); background:var(--surface2); color:var(--txt);
+    padding:11px 20px; border-radius:11px; transition:.16s;
+  }
+  button:hover:not(:disabled){background:#232936;border-color:#3f4759;transform:translateY(-1px)}
+  button:disabled{opacity:.35;cursor:not-allowed}
+  button.primary{background:linear-gradient(160deg,#ffbf3d,#f59310);color:#241300;border-color:transparent;box-shadow:0 6px 22px rgba(255,150,20,.24)}
+  button.primary:hover:not(:disabled){filter:brightness(1.07);background:linear-gradient(160deg,#ffbf3d,#f59310)}
+  button.ghost{background:transparent;border-color:var(--line)}
+  button.mint{background:linear-gradient(160deg,#5ee38c,#28b463);color:#062611;border-color:transparent}
+  .btns{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
+  .btns.end{justify-content:flex-end}
+
+  textarea{
+    width:100%;background:#0e1015;border:1px solid var(--line2);border-radius:12px;
+    color:var(--txt);font:inherit;padding:14px;resize:none;min-height:104px;transition:.16s;
+  }
+  textarea:focus{outline:none;border-color:#5b6478;background:#0f1218;box-shadow:0 0 0 3px rgba(255,176,32,.09)}
+  textarea::placeholder{color:#4d5567}
+
+  .count{display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:12px;color:var(--dim)}
+  .count .n{font-variant-numeric:tabular-nums}
+  .count .n.warn{color:var(--amber)}
+  .count .n.max{color:var(--rose)}
+
+  .prog{display:flex;gap:4px;margin-bottom:26px}
+  .prog i{flex:1;height:3px;border-radius:2px;background:var(--line);transition:.3s}
+  .prog i.done{background:var(--amber)}
+  .prog i.now{background:var(--amber);box-shadow:0 0 10px rgba(255,176,32,.7)}
+
+  .qmeta{font-size:12px;letter-spacing:1.3px;text-transform:uppercase;color:var(--dim);margin-bottom:11px;display:flex;justify-content:space-between}
+  .qtext{font-size:22px;line-height:1.35;letter-spacing:-.4px;font-weight:600;margin-bottom:7px}
+  .qhint{font-size:13.5px;color:var(--dim);margin-bottom:18px;font-style:italic}
+
+  /* ---------- reveal ---------- */
+  .ringwrap{position:relative;width:196px;height:196px;margin:10px auto 4px}
+  .ring{display:block}
+  .ring circle{fill:none;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
+  .score{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+  .score .v{font-size:33px;font-weight:700;letter-spacing:-1.2px;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
+  .score .u{font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--dim);margin-top:9px;text-align:center;max-width:120px;line-height:1.4}
+
+  .tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:600;padding:5px 11px;border-radius:99px;border:1px solid var(--line2);color:var(--mut);background:var(--surface2)}
+  .tag.up{color:var(--mint);border-color:rgba(74,222,128,.32);background:rgba(74,222,128,.09)}
+  .tag.dn{color:var(--rose);border-color:rgba(244,115,127,.32);background:rgba(244,115,127,.09)}
+
+  details.why{margin-top:20px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.015)}
+  details.why summary{cursor:pointer;padding:13px 16px;font-size:13px;font-weight:600;color:var(--mut);list-style:none;display:flex;justify-content:space-between;align-items:center}
+  details.why summary::-webkit-details-marker{display:none}
+  details.why summary::after{content:'+';color:var(--dim);font-size:17px;font-weight:400}
+  details.why[open] summary::after{content:'–'}
+  .bars{padding:4px 16px 16px}
+  .bar{display:grid;grid-template-columns:104px 1fr 48px;align-items:center;gap:11px;font-size:12.5px;padding:5px 0}
+  .bar .k{color:var(--mut)}
+  .bar .t{height:6px;background:#0d0f14;border-radius:3px;position:relative;overflow:hidden}
+  .bar .t i{position:absolute;top:0;bottom:0;left:50%;border-radius:3px}
+  .bar .t i.pos{background:linear-gradient(90deg,#3fbe6d,#6ee79b)}
+  .bar .t i.neg{background:linear-gradient(90deg,#f4737f,#c8434f)}
+  .bar .t::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line2)}
+  .bar .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--dim)}
+
+  /* ---------- tasks ---------- */
+  .tasks{margin-top:6px;display:flex;flex-direction:column;gap:9px}
+  .task{
+    border:1px solid var(--line);background:rgba(255,255,255,.017);border-radius:14px;
+    padding:14px 16px;display:grid;grid-template-columns:26px 1fr auto;gap:13px;align-items:start;transition:.18s;
+  }
+  .task.clickable{cursor:pointer}
+  .task.clickable:hover{border-color:var(--line2);background:rgba(255,255,255,.035)}
+  .task .box{
+    width:21px;height:21px;border-radius:7px;border:1.5px solid var(--line2);margin-top:2px;
+    display:grid;place-items:center;font-size:12px;color:transparent;transition:.18s;flex:none;
+  }
+  .task.done .box{background:var(--mint);border-color:var(--mint);color:#062611}
+  .task.done .ti{text-decoration:line-through;color:var(--dim)}
+  .task .tm{display:block;font-size:11px;letter-spacing:.9px;text-transform:uppercase;color:var(--amber);font-weight:600;margin-bottom:4px}
+  .task .ti{display:block;font-weight:600;line-height:1.35;letter-spacing:-.2px}
+  .task .wy{display:block;font-size:12.5px;color:var(--dim);margin-top:5px;line-height:1.5}
+  .task .w{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;background:var(--surface2);border:1px solid var(--line);padding:3px 8px;border-radius:7px;white-space:nowrap}
+  .task.locked .box{border-style:dashed}
+
+  .note{
+    border:1px solid var(--line);border-left:2px solid var(--amber);
+    background:rgba(255,176,32,.05);border-radius:10px;padding:12px 15px;
+    font-size:13px;color:var(--mut);margin-top:20px;
+  }
+  .note.mint{border-left-color:var(--mint);background:rgba(74,222,128,.05)}
+  .note.rose{border-left-color:var(--rose);background:rgba(244,115,127,.05)}
+
+  .live{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:13px;padding:14px 17px;margin-bottom:18px;background:rgba(255,255,255,.017)}
+  .live .l{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+  .live .r{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.7px}
+
+  label.chk{display:flex;gap:11px;align-items:flex-start;cursor:pointer;font-size:13.5px;color:var(--mut);margin-top:22px;user-select:none}
+  label.chk input{appearance:none;width:19px;height:19px;border:1.5px solid var(--line2);border-radius:6px;flex:none;margin-top:1px;cursor:pointer;transition:.16s;position:relative}
+  label.chk input:checked{background:var(--amber);border-color:var(--amber)}
+  label.chk input:checked::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;color:#241300;font-size:12px;font-weight:800}
+
+  /* ---------- trophy ---------- */
+  .trophy{text-align:center;padding:16px 0 6px}
+  .medal{width:104px;height:104px;margin:0 auto 20px;border-radius:50%;display:grid;place-items:center;position:relative;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.07)}100%{transform:scale(1);opacity:1}}
+  .medal::after{content:'';position:absolute;inset:-14px;border-radius:50%;border:1px solid currentColor;opacity:.18}
+  .medal .g{font-size:46px;font-weight:800;letter-spacing:-1px;line-height:1}
+  .medal::before{content:'';position:absolute;inset:16px;border-radius:50%;border:1px solid currentColor;opacity:.28}
+
+  .steps{display:flex;flex-direction:column;gap:9px;margin-top:18px}
+  .step{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:var(--mut)}
+  .step .d{width:20px;height:20px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font-size:10.5px;font-weight:700;color:var(--amber);flex:none;margin-top:2px}
+
+  .dev{width:100%;max-width:660px;margin-top:18px;font-size:11.5px;color:var(--dim);display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+  .dev button{font-size:11.5px;padding:6px 12px;border-radius:8px;font-weight:500}
+  .dev .sep{opacity:.4}
+
+  .think{display:flex;flex-direction:column;gap:11px;margin-top:22px}
+  .think div{font-size:14px;color:var(--dim);opacity:0;animation:fadeUp .4s forwards}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ---------- handle / scan / confirm / profile ---------- */
+  button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  .fld{display:block;font-size:12px;letter-spacing:1.3px;text-transform:uppercase;color:var(--dim);margin:24px 0 8px;font-weight:600}
+  input.txt{width:100%;background:#0e1015;border:1px solid var(--line2);border-radius:12px;color:var(--txt);font:inherit;font-size:16px;padding:13px 14px;transition:.16s}
+  input.txt:focus{outline:none;border-color:#5b6478;background:#0f1218;box-shadow:0 0 0 3px rgba(255,176,32,.09)}
+  input.txt::placeholder{color:#4d5567}
+  .err{min-height:20px;font-size:12.5px;color:var(--rose);margin-top:7px}
+  .err + .btns{margin-top:10px}
+  .tiny{font-size:12px;color:var(--mut);margin-top:10px;line-height:1.5}
+  h2,.cat .cl,.cat .cs{overflow-wrap:anywhere}
+  input.txt:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .sim{font-size:13.5px;color:var(--mut);margin-top:18px}
+  h2[tabindex]:focus{outline:none}
+  .scanbar{height:3px;background:var(--line);border-radius:2px;margin-top:18px;overflow:hidden}
+  .scanbar i{display:block;height:100%;width:0;background:var(--amber);box-shadow:0 0 10px rgba(255,176,32,.7);transition:width .1s linear}
+  .scanst{font-size:12.5px;color:var(--mut);margin-top:9px;font-variant-numeric:tabular-nums;min-height:20px}
+  .log{margin-top:12px;background:#07080b;border:1px solid var(--line);border-radius:12px;padding:12px 14px;height:210px;overflow:auto;font:12.5px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .log div{white-space:pre-wrap;overflow-wrap:anywhere}
+  .log .info{color:var(--dim)}
+  .log .hit{color:var(--mint)}
+  .acc label.chk{margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.017)}
+  .acc label.chk:has(input:checked){border-color:rgba(255,176,32,.45);background:rgba(255,176,32,.05)}
+  .acc .url{display:block;margin-top:2px;overflow-wrap:anywhere}
+  .cats{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+  .cat{border:1px solid var(--line);border-radius:12px;padding:11px 14px;background:rgba(255,255,255,.017)}
+  .cat .cl{font-weight:600;color:var(--txt);font-size:14px}
+  .cat .cs{color:var(--dim);font-size:12.5px}
+  .cat .ct{display:block;font-size:13px;color:var(--mut);margin-top:3px}
+  .pk{font-size:12px;letter-spacing:1.3px;text-transform:uppercase;color:var(--dim);margin:22px 0 8px;font-weight:600}
+  ul.plist{list-style:none;display:flex;flex-direction:column;gap:6px}
+  ul.plist li{font-size:14px;color:var(--mut);padding-left:16px;position:relative}
+  ul.plist li::before{content:'';position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--amber)}
+  #pRisk li::before{background:var(--rose)}
+  @media(prefers-reduced-motion:reduce){.screen,.think div,.medal{animation:none}.think div{opacity:1}.scanbar i,#arc{transition:none!important}}
+
+
+  /* ---------- the witch ---------- */
+  .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:end}
+  .hero img{width:150px;height:auto;display:block;margin-bottom:-6px;filter:drop-shadow(0 14px 26px rgba(0,0,0,.5))}
+  .hero-glow{animation:orb 3.6s ease-in-out infinite}
+  @keyframes orb{50%{filter:drop-shadow(0 14px 26px rgba(0,0,0,.5)) drop-shadow(0 0 18px rgba(255,176,32,.35))}}
+
+  .qcard{margin-top:58px;position:relative}
+  .witchbar{display:flex;align-items:flex-end;gap:12px;margin:-104px 0 16px -10px;min-height:96px;position:relative}
+  .wface{position:relative;width:104px;height:104px;flex:none}
+  .wface img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .16s;filter:drop-shadow(0 8px 16px rgba(0,0,0,.5))}
+  .wface img.on{opacity:1}
+  .wface::after{content:'';position:absolute;left:50%;top:58%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:radial-gradient(circle,rgba(255,200,90,.9),rgba(255,176,32,0) 70%);opacity:0;pointer-events:none}
+  .wface.glow::after{animation:glow .7s ease-out}
+  @keyframes glow{0%{opacity:0;transform:scale(.4)}35%{opacity:1;transform:scale(2.6)}100%{opacity:0;transform:scale(3.4)}}
+  .wface.pop{animation:wpop .45s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes wpop{40%{transform:translateY(-6px) scale(1.06) rotate(-3deg)}}
+  .wbub{position:relative;flex:1;min-width:0;background:#1d2130;border:1px solid #3a3352;border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.45;color:var(--txt);margin-bottom:10px;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+  .wbub::before{content:'';position:absolute;left:-7px;bottom:16px;width:12px;height:12px;background:#1d2130;border-left:1px solid #3a3352;border-bottom:1px solid #3a3352;transform:rotate(45deg)}
+  .wbub.in{animation:bubin .32s cubic-bezier(.2,1.2,.4,1)}
+  @keyframes bubin{from{opacity:.2;transform:translateY(6px) scale(.98)}}
+  .tierb{position:absolute;left:50%;top:-14px;margin-left:-44px;min-width:88px;text-align:center;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:#163322;color:var(--mint);border:1px solid rgba(74,222,128,.45);opacity:0;pointer-events:none;white-space:nowrap}
+  .tierb[data-t="3"]{background:#3a2a0c;color:#ffd27a;border-color:rgba(255,176,32,.55)}
+  .tierb[data-t="1"]{background:#1b1f28;color:var(--mut);border-color:var(--line2)}
+  .tierb.show{animation:badge 1.5s ease-out forwards}
+  @keyframes badge{0%{opacity:0;transform:translateY(8px) scale(.7)}15%{opacity:1;transform:translateY(-4px) scale(1.08)}70%{opacity:1;transform:translateY(-10px)}100%{opacity:0;transform:translateY(-16px)}}
+  .qr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+  .combo{font-size:11px;letter-spacing:.4px;text-transform:none;font-weight:700;padding:2px 9px;border-radius:99px;background:rgba(167,139,250,.12);color:#cbb8ff;border:1px solid rgba(167,139,250,.45);white-space:nowrap}
+  .combo.flare{animation:flare .9s ease-out}
+  @keyframes flare{30%{transform:scale(1.18);box-shadow:0 0 24px rgba(255,176,32,.6);color:#ffd27a;border-color:rgba(255,176,32,.7)}}
+  .wctl{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin-top:12px;flex-wrap:wrap;min-height:24px}
+  button.link{background:none;border:0;padding:10px 8px;min-height:44px;font-size:12.5px;font-weight:500;color:var(--mut);text-decoration:underline;text-underline-offset:3px}
+  button.link:hover:not(:disabled){background:none;transform:none;color:var(--txt)}
+  .rise{animation:rise .42s cubic-bezier(.2,.8,.3,1)}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}}
+
+  /* potion-vial progress */
+  .prog{position:relative;gap:0;height:16px;padding:3px;border:1px solid rgba(255,255,255,.16);border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));margin-left:16px}
+  .prog::before{content:'';position:absolute;left:-17px;top:50%;width:15px;height:11px;margin-top:-5.5px;border-radius:3px 2px 2px 3px;background:linear-gradient(90deg,#8a5a2b,#b27a42)}
+  .prog i{height:100%;border-radius:0;background:transparent}
+  .prog i:first-child{border-radius:99px 0 0 99px}.prog i:last-child{border-radius:0 99px 99px 0}
+  .prog i.done{background:linear-gradient(180deg,#ffc24d,#e8890f)}
+  .prog i.now{background:linear-gradient(180deg,#ffd27a,#ffb020);box-shadow:0 0 12px rgba(255,176,32,.75);position:relative}
+  .prog i.now::after{content:'';position:absolute;right:3px;top:3px;width:3px;height:3px;border-radius:50%;background:#fff6dd;animation:bub 1.6s ease-in-out infinite}
+  @keyframes bub{50%{transform:translateY(-1px);opacity:.4}}
+
+  /* sparkles */
+  #fx{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
+  .spark{position:fixed;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c),0 0 3px #fff}
+  .spark.star{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:0;background:var(--c);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+
+  /* guess panel */
+  .oracle{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(6,7,10,.62);backdrop-filter:blur(3px)}
+  .oracle[hidden]{display:none}
+  .osheet{width:100%;max-width:560px;display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:end;background:linear-gradient(180deg,#1a1d29,#12141b);border:1px solid #3d3560;border-radius:22px;padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(167,139,250,.08),0 0 60px rgba(167,139,250,.12);animation:sheet .38s cubic-bezier(.2,1,.3,1)}
+  @keyframes sheet{from{opacity:0;transform:translateY(24px)}}
+  .oface{width:132px;height:132px;object-fit:contain;filter:drop-shadow(0 10px 20px rgba(0,0,0,.5))}
+  .obub p{font-size:16.5px;line-height:1.45;color:var(--txt);font-weight:550;letter-spacing:-.1px;margin:0 0 14px}
+  .oopts{display:flex;flex-wrap:wrap;gap:8px}
+  .oopts button{border-radius:99px;padding:10px 16px;min-height:44px}
+  .oopts button.ghost{border-color:#4a4170}
+  #wIn{margin-bottom:10px}
+  .ofoot{grid-column:1/-1;display:flex;justify-content:flex-end;margin-top:-4px}
+  body.oracle-open{overflow:hidden}
+
+  /* reading card */
+  .reading{margin-top:22px;border:1px solid #3d3560;border-radius:16px;padding:16px 18px 14px;background:linear-gradient(160deg,rgba(167,139,250,.08),rgba(255,176,32,.03))}
+  .reading[hidden]{display:none}
+  .rhead{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+  .rhead img{width:56px;height:56px;object-fit:contain}
+  .reading ul{list-style:none;display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}
+  .reading li{font-size:14.5px;color:var(--txt);line-height:1.45}
+  .reading .rk{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mint);font-weight:600}
+  .reading li.maybe .rk{color:#cbb8ff}
+  .proph{font-size:14.5px;color:#ffd27a;font-style:italic;line-height:1.5}
+  .rsay{font-size:13px;color:var(--mut);margin-top:8px;padding-left:10px;border-left:2px solid #4a4170}
+  .rsay:empty{display:none}
+  .thinkface{width:84px;height:84px;object-fit:contain;display:block;margin:0 0 10px -6px}
+
+  @media(max-width:600px){
+    
+    .witchbar{margin-left:-6px}.wface{width:88px;height:88px}
+    .osheet{grid-template-columns:1fr;justify-items:start}
+  }
+  @media(max-width:400px){
+    .oface{width:96px;height:96px;margin:-62px 0 0}
+  }
+  @media(prefers-reduced-motion:reduce){.hero-glow,.wface.pop,.wface.glow::after,.wbub.in,.tierb.show,.combo.flare,.rise,.osheet,.prog i.now::after{animation:none!important}.tierb.show{opacity:1}}
+
+  @media(max-width:600px){
+    body{padding:66px 13px 100px}
+    .card{padding:24px 20px;border-radius:16px}
+    h1{font-size:26px}.qtext{font-size:19px}
+    #timer{right:11px;bottom:11px;width:calc(100% - 22px)}
+    .task{grid-template-columns:24px 1fr;gap:11px}.task .w{display:none}
+    .bar{grid-template-columns:80px 1fr 42px}
+  }
+
+  /* ---------- type: storybook headings, rounded body, the witch writes by hand ---------- */
+  body{font-family:'Nunito',ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15.5px}
+  h1,h2,.brand .nm,.score .v,#streakN,.tarot b,.trophy h2{font-family:'Grandstander','Nunito',ui-rounded,sans-serif}
+  h1{font-weight:700;letter-spacing:-.4px;line-height:1.12}
+  h2{font-weight:650;letter-spacing:-.2px}
+  .wbub,.obub p,.proph,.rsay,.slogan,.tarot p,.foot .sl,.reading li{font-family:'Caveat','Nunito',cursive}
+  .wbub{font-size:19px;line-height:1.25}
+  .obub p{font-size:24px;line-height:1.22;font-weight:600}
+  .proph{font-size:21px;line-height:1.3;font-style:normal}
+  .rsay{font-size:18px}
+  .reading li{font-size:20px;line-height:1.25}
+  .reading .rk{font-family:'Nunito',sans-serif}
+  .brand .mk svg{display:block}
+
+  /* ---------- the singing witch ---------- */
+  .singer{position:relative;width:170px;justify-self:end}
+  .singer img{width:100%;height:auto;display:block}
+  .mouth{position:absolute;left:46.2%;top:39.2%;width:15.6%;height:auto;opacity:0;transition:opacity .12s;pointer-events:none}
+  .singer.singing .mouth{opacity:1}
+  .notes{position:absolute;right:-6px;top:30%;pointer-events:none;opacity:0}
+  .notes i{position:absolute;font-style:normal;color:var(--amber);font-size:18px;text-shadow:0 0 10px rgba(255,176,32,.6)}
+  .singer.singing .notes{opacity:1}
+  .singer.singing .notes i{animation:note 2.2s ease-out infinite}
+  .singer.singing .notes i:nth-child(2){animation-delay:.7s;color:var(--violet)}
+  .singer.singing .notes i:nth-child(3){animation-delay:1.4s;color:var(--mint)}
+  @keyframes note{0%{opacity:0;transform:translate(0,10px) rotate(-10deg)}20%{opacity:1}100%{opacity:0;transform:translate(26px,-60px) rotate(14deg)}}
+  .songbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:16px 0 4px}
+  button.sing{display:inline-flex;align-items:center;gap:9px;border-radius:99px;padding:10px 18px 10px 12px;min-height:44px;background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.5);color:#e4dbff}
+  button.sing:hover:not(:disabled){background:rgba(167,139,250,.2);transform:none}
+  button.sing .ic{width:24px;height:24px;border-radius:50%;background:var(--violet);display:grid;place-items:center;color:#17112b}
+  button.sing.nudge{animation:nudge 1.8s ease-in-out infinite}
+  @keyframes nudge{50%{box-shadow:0 0 0 6px rgba(167,139,250,.14),0 0 24px rgba(167,139,250,.35)}}
+  .slogan{font-size:25px;color:var(--amber);transform:rotate(-2deg);display:inline-block;line-height:1.1}
+  .songbar label{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--mut);min-height:44px;cursor:pointer}
+  .songbar label input{width:16px;height:16px;accent-color:var(--violet)}
+
+  /* ---------- sponsored slot ---------- */
+  .adslot{margin-top:26px;border:1px dashed #3a4052;border-radius:14px;padding:12px 14px 14px;background:rgba(255,255,255,.015)}
+  .adslot .lbl{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+  .adslot .ad{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit}
+  .adslot .ad .art{width:52px;height:52px;flex:none;border-radius:12px;display:grid;place-items:center;background:linear-gradient(150deg,#3b2a1a,#20150c);border:1px solid #5a4126}
+  .adslot .ad b{display:block;font-size:15px;color:var(--txt)}
+  .adslot .ad span{display:block;font-size:13px;color:var(--mut)}
+  .adslot .ad em{font-style:normal;font-size:12.5px;color:var(--amber);font-weight:700;margin-left:auto;white-space:nowrap}
+  .adslot ins{display:block;min-height:90px}
+
+  /* ---------- tarot deck ---------- */
+  .tarot-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;margin:18px 0 6px}
+  .tarot{position:relative;width:150px;height:230px;perspective:900px;cursor:pointer;border:0;background:none;padding:0}
+  .tarot:hover:not(:disabled){transform:none;background:none}
+  .tarot .tf{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;transition:transform .8s cubic-bezier(.3,1.3,.5,1);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;text-align:center}
+  .tarot .back{background:repeating-linear-gradient(45deg,#2a2140 0 8px,#231b37 8px 16px);border:2px solid #ffb020;box-shadow:inset 0 0 0 5px #1a1429,inset 0 0 0 6px rgba(255,176,32,.5)}
+  .tarot .back::after{content:'';width:46px;height:46px;border-radius:50%;box-shadow:-9px 0 0 0 #ffb020;transform:translateX(5px)}
+  .tarot .front{background:linear-gradient(170deg,#2b2142,#16121f);border:2px solid #ffb020;transform:rotateY(180deg);gap:8px}
+  .tarot.flip .back{transform:rotateY(-180deg)}
+  .tarot.flip .front{transform:rotateY(0)}
+  .tarot .front svg{width:64px;height:64px}
+  .tarot b{font-size:16px;color:#ffd27a;line-height:1.15}
+  .tarot p{font-size:16px;line-height:1.15;color:var(--txt)}
+  .tarot.rare .front{border-color:#a78bfa;box-shadow:0 0 30px rgba(167,139,250,.45)}
+  .deckinfo{font-size:13px;color:var(--mut);display:flex;gap:10px;align-items:center}
+  .deckgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
+  .deckgrid div{border:1px solid var(--line2);border-radius:10px;padding:8px;font-size:12px;text-align:center;color:var(--mut);min-height:52px;display:grid;place-items:center}
+  .deckgrid div.have{border-color:rgba(255,176,32,.55);color:#ffd27a;background:rgba(255,176,32,.05)}
+  details.deck summary{cursor:pointer;font-size:13px;color:var(--mut);text-align:center;list-style:none}
+  details.deck summary::-webkit-details-marker{display:none}
+  .sealed{font-size:13.5px;color:var(--mut);text-align:center;margin-top:8px}
+  #shieldN{margin-left:6px;color:#cbb8ff;font-size:12px}
+
+  /* ---------- footer ---------- */
+  .foot{width:100%;max-width:640px;margin:26px auto 0;text-align:center;font-size:12.5px;color:var(--dim);line-height:1.6}
+  .foot .sl{font-size:19px;color:var(--amber);display:block}
+
+  @media(max-width:600px){.singer{width:120px}.slogan{font-size:22px}}
+  @media(max-width:400px){.singer{width:100px}}
+  @media(prefers-reduced-motion:reduce){.singer.singing .notes i,button.sing.nudge{animation:none}.tarot .tf{transition:none}}
+/* @part learn-css */
+/* @end learn-css */
+/* @part shell-css */
+/* @end shell-css */
+</style>
+</head>
+<body>
+
+<div id="streak"><span class="fl">▲</span><span><small>Streak</small><span id="streakN">0 days</span><span id="shieldN"></span></span></div>
+
+<div id="timer">
+  <div class="lbl">Starts in</div>
+  <div class="cd" id="cd">--:--:--</div>
+  <div class="at" id="cdAt"></div>
+  <div class="row">
+    <button onclick="nudge(-30)">−30m</button>
+    <button onclick="nudge(30)">+30m</button>
+    <button class="primary" onclick="startNow()">Start</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- ============ WELCOME ============ -->
+<section class="screen on" id="s-welcome">
+  <div class="card">
+    <div class="brand"><span class="mk"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11.5 1.5a7.5 7.5 0 1 0 5 12.2A6 6 0 1 1 11.5 1.5z" fill="#2a1500"/></svg></span><span class="nm">BestDay<span>.predictor</span></span></div>
+    <div class="hero">
+      <h1>I'll predict how good your tomorrow is going to be. Then I'll try to move the number.</h1>
+      <div class="singer" id="singer">
+        <img class="hero-glow" src="witch/full.webp" width="374" height="560" alt="The BestDay witch, holding a glowing crystal ball">
+        <svg class="mouth" viewBox="0 0 40 24" aria-hidden="true">
+          <defs><radialGradient id="skin" cx="50%" cy="50%" r="50%"><stop offset="70%" stop-color="#ffb98d"/><stop offset="100%" stop-color="#ffb98d" stop-opacity="0"/></radialGradient></defs>
+          <ellipse cx="20" cy="12" rx="19.5" ry="9.5" fill="url(#skin)"/>
+          <ellipse id="mOpen" cx="20" cy="12" rx="7.5" ry="0.8" fill="#6b1424" stroke="#c4455a" stroke-width="1.1"/>
+          <rect id="mTeeth" x="14.5" y="11.4" width="11" height="0.4" rx="0.6" fill="#fff6ee"/>
+          <ellipse id="mTongue" cx="20" cy="12.5" rx="4.5" ry="0.3" fill="#e2677a"/>
+        </svg>
+        <div class="notes" aria-hidden="true"><i>&#9834;</i><i>&#9835;</i><i>&#9834;</i></div>
+      </div>
+    </div>
+    <div class="songbar">
+      <button class="sing" id="songBtn" type="button" onclick="songToggle()"><span class="ic" id="songIc"><svg width="10" height="12" viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z" fill="currentColor"/></svg></span><span id="songLbl">Hear the witch's song</span></button>
+      <span class="slogan">Hocus pocus, find your focus.</span>
+      <label><input type="checkbox" id="songAuto" checked> Sing when I arrive</label>
+    </div>
+    <audio id="song" src="witch/song.mp3" preload="auto"></audio>
+    <!-- @part welcome-extra -->
+    <!-- @end welcome-extra -->
+    <p class="lede">Answer seven questions. Optional: add your Instagram handle and I'll tailor a few questions to you. I read the answers, put a percentage on tomorrow, and hand you a plan built for the person those answers describe, not for an idealised version of you.</p>
+
+    <div class="steps">
+      <div class="step"><span class="d">1</span><span><b>Seven questions.</b> 280 characters each. Short answers are fine, honest ones work better. If I can't read you clearly I'll ask up to 20. With a handle, it can be up to nine. A witch will make up to three guesses about you. One tap tells her if she's right. Not in the mood? Tap "Quiet, witch".</span></div>
+      <div class="step"><span class="d">2</span><span><b>A number.</b> A predicted productivity range for tomorrow. It is a forecast, not a grade. A low number means the day is stacked against you, not that you are.</span></div>
+      <div class="step"><span class="d">3</span><span><b>A locked plan.</b> Once you accept it, the tasks and the number are fixed for the day. No editing your way to an easier win.</span></div>
+      <div class="step"><span class="d">4</span><span><b>Finish it, keep your streak.</b> Every finished day earns a tarot card for your deck. Every 7-day streak earns a Moon Shield that saves your streak once. Miss a day with no shield and the streak resets. Tomorrow I ask sharper questions and try to beat today's number.</span></div>
+    </div>
+
+    <div class="note"><b>Who this is for:</b> people who know roughly what they should be doing and still end the day having done none of it. Not a calendar. Not a habit tracker. One day at a time, decided for you, so the deciding stops eating the day.</div>
+
+    <label class="chk"><input type="checkbox" id="tc"><span>I accept the terms and the privacy policy. I understand this is a self-improvement tool, not medical, psychological, or professional advice, and that my answers are used to generate my plan.</span></label>
+
+    <div class="btns"><button class="primary" id="beginBtn" disabled onclick="begin()">Get started</button></div>
+  </div>
+</section>
+
+<!-- ============ HANDLE (consent) ============ -->
+<section class="screen" id="s-handle">
+  <div class="card">
+    <h3>Optional</h3>
+    <h2>Want questions that fit you?</h2>
+    <p>Give me your Instagram handle and I'll check about 40 public sites (GitHub, Strava, Steam, Spotify and others) for accounts with the same username. You tick the ones that are really yours. Only those shape your questions. Use your own handle only.</p>
+    <div class="steps">
+      <div class="step"><span class="d">1</span><span>I only check whether a profile with that username exists. I don't log in, read posts, or look inside Instagram.</span></div>
+      <div class="step"><span class="d">2</span><span>Same username doesn't mean same person. Nothing counts until you confirm it.</span></div>
+      <div class="step"><span class="d">3</span><span>It stays in this browser. Clear it any time with "Remove profile" or "Reset to day 1".</span></div>
+    </div>
+    <label class="fld" for="hIn">Instagram handle</label>
+    <input id="hIn" class="txt" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@yourhandle">
+    <div class="err" id="hErr" aria-live="polite"></div>
+    <p class="sim">Prototype: this check is simulated. No site is contacted, and the accounts you'll see are made up.</p>
+    <div class="btns"><button class="primary" id="hGo" disabled onclick="startScan()">Check sites for @…</button><button class="ghost" onclick="startQuestions()">Skip, just ask the questions</button></div>
+  </div>
+</section>
+
+<!-- ============ SCAN ============ -->
+<section class="screen" id="s-scan">
+  <div class="card">
+    <h3>Checking public sites</h3>
+    <h2 id="scanH" tabindex="-1">Looking for @…</h2>
+    <div class="scanbar"><i id="scanFill"></i></div>
+    <div class="scanst" id="scanSt"></div>
+    <div class="sr" role="status" id="scanDone"></div>
+    <div class="log" id="scanLog" tabindex="0" aria-label="Scan log"></div>
+    <div class="tiny">Prototype: this scan is simulated. No sites are contacted.</div>
+    <div class="btns"><button class="ghost" onclick="skipScan()">Skip to results</button><button class="ghost" onclick="go('s-handle')">Cancel</button></div>
+  </div>
+</section>
+
+<!-- ============ CONFIRM ============ -->
+<section class="screen" id="s-confirm">
+  <div class="card">
+    <h3>Your call</h3>
+    <h2 id="cH" tabindex="-1"></h2>
+    <p id="cP"></p>
+    <div class="acc" id="cList"></div>
+    <div class="note">Prototype: these accounts are simulated, not real lookups.</div>
+    <div class="btns"><button class="primary" id="cGo" onclick="confirmAccounts()"></button><button class="ghost" id="cKeep" onclick="go('s-profile')">Keep my profile as it was</button><button class="ghost" onclick="retryHandle()">Try another handle</button></div>
+  </div>
+</section>
+
+<!-- ============ PROFILE ============ -->
+<section class="screen" id="s-profile">
+  <div class="card">
+    <h3>Your profile</h3>
+    <h2 id="pH" tabindex="-1"></h2>
+    <div class="cats" id="pCats"></div>
+    <div class="pk">What I'll ask about</div>
+    <ul class="plist" id="pAsk"></ul>
+    <div id="pRiskWrap"><div class="pk">Watch-outs</div><ul class="plist" id="pRisk"></ul></div>
+    <div class="tiny">Built only from the accounts you ticked. Stored in this browser only.</div>
+    <div class="btns"><button class="primary" id="pGo" onclick="startQuestions()"></button><button class="ghost" onclick="changeAccounts()">Change accounts</button><button class="ghost" onclick="removeProfile()">Remove profile</button></div>
+  </div>
+</section>
+
+<!-- ============ QUESTIONS ============ -->
+<section class="screen" id="s-q">
+  <div class="card qcard">
+    <div class="witchbar">
+      <span class="wface" id="wFace" data-s="idle"><img data-s="idle" src="witch/idle.webp" alt="" class="on"><img data-s="listening" src="witch/listening.webp" alt=""><img data-s="thinking" src="witch/thinking.webp" alt=""><img data-s="guessing" src="witch/guessing.webp" alt=""><img data-s="delighted" src="witch/delighted.webp" alt=""><img data-s="surprised" src="witch/surprised.webp" alt=""><span class="tierb" id="tierB" aria-hidden="true"></span></span>
+      <div class="wbub" id="wBub" hidden><span id="wLine"></span></div><span class="sr" role="status" id="wSr"></span>
+    </div>
+    <div class="prog" id="prog" aria-hidden="true"></div>
+    <div class="qmeta"><span id="qNum">Question 1 of 7</span><span class="qr"><span class="combo" id="combo" hidden></span><span id="qDay"></span></span></div>
+    <div class="qtext" id="qText"></div>
+    <div class="qhint" id="qHint"></div>
+    <textarea id="qIn" maxlength="280" placeholder="Type your answer…"></textarea>
+    <div class="count"><span id="qWarn"></span><span class="n" id="qCount">0 / 280</span></div>
+    <div class="btns"><button class="ghost" id="backBtn" onclick="prevQ()">Back</button><button class="primary" id="nextBtn" onclick="nextQ()" disabled>Next</button></div>
+    <div class="wctl"><span id="wExtra"></span><button class="link" id="wToggle" type="button" onclick="S.witch.on ? quietWitch() : wakeWitch()">Quiet, witch</button></div>
+  </div>
+</section>
+
+<!-- ============ ANALYZING ============ -->
+<section class="screen" id="s-think">
+  <div class="card">
+    <img class="thinkface" src="witch/thinking.webp" alt="">
+    <h3>Reading your answers</h3>
+    <div class="think" id="thinkList"></div>
+  </div>
+</section>
+
+<!-- ============ MORE QUESTIONS NOTICE ============ -->
+<section class="screen" id="s-more">
+  <div class="card">
+    <h3>Not enough to go on</h3>
+    <h2 id="moreH">I can't predict tomorrow well from that.</h2>
+    <p id="moreP"></p>
+    <div class="note">Cap is 20 questions a day. You've used <b id="moreUsed">7</b>. The number I give you is only as good as what I have to work with. A bad prediction wastes your whole day, so it's worth a few more minutes now.</div>
+    <div class="btns"><button class="primary" onclick="startExtra()" id="moreBtn">Answer more</button></div>
+  </div>
+</section>
+
+<!-- ============ REVEAL ============ -->
+<section class="screen" id="s-reveal">
+  <div class="card">
+    <h3 id="revDay">Tomorrow's forecast</h3>
+    <div class="ringwrap">
+      <svg class="ring" width="196" height="196" viewBox="0 0 196 196">
+        <circle cx="98" cy="98" r="84" stroke="#1c2029" stroke-width="10"></circle>
+        <circle cx="98" cy="98" r="84" stroke="url(#gr)" stroke-width="10" id="arc" stroke-dasharray="528" stroke-dashoffset="528" style="transition:stroke-dashoffset 1.5s cubic-bezier(.2,.8,.3,1)"></circle>
+        <defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb020" id="g0"/><stop offset="1" stop-color="#4ade80" id="g1"/></linearGradient></defs>
+      </svg>
+      <div class="score"><div class="v" id="scoreV">…</div><div class="u">predicted<br>productivity</div></div>
+    </div>
+    <div style="text-align:center;margin-bottom:16px" id="revTag"></div>
+    <p id="revText" style="text-align:center;max-width:470px;margin:0 auto"></p>
+    <div class="reading" id="reading" hidden>
+      <div class="rhead"><img src="witch/delighted.webp" alt=""><h3>The witch's reading</h3></div>
+      <ul id="rLines"></ul>
+      <p class="proph" id="rProph"></p>
+      <p class="rsay" id="rSay"></p>
+      <div class="tiny">Kept in this browser only. Reset clears it.</div>
+    </div>
+    <details class="why"><summary>Why this number</summary><div class="bars" id="bars"></div></details>
+    <div class="btns end"><button class="primary" id="planBtn" onclick="go('s-preview')">Show me the plan</button></div>
+  </div>
+</section>
+
+<!-- ============ PLAN PREVIEW ============ -->
+<section class="screen" id="s-preview">
+  <div class="card">
+    <h3>Your plan</h3>
+    <h2 id="prevH">Built from what you told me.</h2>
+    <p style="margin-bottom:20px">Each item carries a share of the predicted number. Skip one and you don't hit it.</p>
+    <div class="tasks" id="prevTasks"></div>
+    <div class="note" id="adjNote">Last chance to change anything. Once you accept, the plan and the percentage are locked until the day is over.</div>
+    <div class="btns"><button class="mint" onclick="go('s-when')">These work, lock them in</button><button class="ghost" id="adjBtn" onclick="go('s-adjust')">Change something</button></div>
+    <div class="adslot" id="ad-preview"></div>
+  </div>
+</section>
+
+<!-- ============ ADJUST ============ -->
+<section class="screen" id="s-adjust">
+  <div class="card">
+    <h3>One adjustment</h3>
+    <h2>What needs to change?</h2>
+    <p style="margin-bottom:18px">Tell me what's wrong with it. Too much, wrong time of day, missing something you actually care about. One round only, then it locks.</p>
+    <textarea id="adjIn" maxlength="280" placeholder="e.g. too many tasks, and I want to fit the gym in"></textarea>
+    <div class="count"><span></span><span class="n" id="adjCount">0 / 280</span></div>
+    <div class="btns"><button class="primary" id="adjGo" disabled onclick="applyAdjust()">Rebuild the plan</button><button class="ghost" onclick="go('s-preview')">Never mind</button></div>
+  </div>
+</section>
+
+<!-- ============ WHEN ============ -->
+<section class="screen" id="s-when">
+  <div class="card">
+    <h3>Locked</h3>
+    <h2>When do you want to run this?</h2>
+    <p style="margin-bottom:22px">The plan is fixed now. The only thing left to decide is when the clock starts.</p>
+    <div class="btns">
+      <button class="primary" onclick="beginDay(false)">Start today</button>
+      <button onclick="beginDay(true)">Start tomorrow morning</button>
+    </div>
+    <div class="note" style="margin-top:24px">Choosing tomorrow puts an adjustable timer in the corner. You can move the start time, but you can't move the tasks.</div>
+  </div>
+</section>
+
+<!-- ============ ACTIVE ============ -->
+<section class="screen" id="s-active">
+  <div class="card">
+    <div class="live"><div><div class="l">Predicted</div><div class="r" id="livePred">…</div></div><div style="text-align:right"><div class="l">Banked so far</div><div class="r" id="liveNow" style="color:var(--mint)">0%</div></div></div>
+    <div class="tasks" id="actTasks"></div>
+    <div class="note rose" id="lockNote">Locked. You can't edit the plan or the percentage until the day is done. That's the whole mechanic. Check things off as you go.</div>
+    <div class="btns"><button class="primary" id="finishBtn" onclick="finishDay()">End my day</button></div>
+  </div>
+</section>
+
+<!-- ============ COMPLETE ============ -->
+<section class="screen" id="s-done">
+  <div class="card">
+    <div class="trophy">
+      <div class="medal" id="medal"><span class="g" id="medalG">▲</span></div>
+      <h2 id="doneH">Day banked.</h2>
+      <p id="doneP" style="max-width:430px;margin:6px auto 0"></p>
+    </div>
+    <div class="tarot-wrap">
+      <button class="tarot" id="tarot" type="button" aria-label="Your tarot card for today" onclick="this.classList.toggle('flip')">
+        <span class="tf back"></span>
+        <span class="tf front"><svg id="tGlyph" viewBox="0 0 64 64" aria-hidden="true"></svg><b id="tName"></b><p id="tFort"></p></span>
+      </button>
+      <div class="deckinfo" id="deckN" aria-live="polite"></div>
+    </div>
+    <details class="deck"><summary>See your deck</summary><div class="deckgrid" id="deckGrid"></div></details>
+    <div class="note mint" id="doneNote"></div>
+    <p class="sealed">Tomorrow's card is already in the witch's hand, face down. Finish tomorrow and it's yours.</p>
+    <!-- @part done-extra -->
+    <!-- @end done-extra -->
+    <div class="btns end"><button class="primary" onclick="nextDay()" id="nextDayBtn">Set up tomorrow</button></div>
+    <div class="adslot" id="ad-done"></div>
+  </div>
+</section>
+
+<!-- @part learn-html -->
+<!-- @end learn-html -->
+
+</div>
+
+<footer class="foot"><span class="sl">Hocus pocus, find your focus.</span>&copy; 2026 Musa Başlı · BestDay. All rights reserved.
+<!-- @part foot -->
+<!-- @end foot -->
+</footer>
+
+<div class="oracle" id="oracle" role="dialog" aria-modal="true" aria-label="The witch's guess" hidden>
+  <div class="osheet">
+    <img class="oface" id="oFace" src="witch/guessing.webp" alt="">
+    <div class="obub">
+      <p id="oLine"></p>
+      <input id="wIn" class="txt" type="text" maxlength="140" autocomplete="off" hidden>
+      <div class="oopts" id="oOpts"></div>
+    </div>
+    <div class="ofoot"><button class="link" type="button" onclick="quietWitch()">Quiet, witch</button></div>
+  </div>
+</div>
+<div id="fx" aria-hidden="true"></div>
+
+<div class="dev">
+  <span>demo controls</span><span class="sep">·</span>
+  <button onclick="reset()">Reset to day 1</button>
+  <button onclick="autofill()">Autofill this answer</button>
+</div>
+
+<script>
+/* ============================================================
+   BestDay engine, v1, rules-based, no network, no dependencies
+   Pure functions. Same file is inlined into the HTML prototype.
+   ============================================================ */
+
+/* ---------- 1. LEXICONS ---------- */
+
+const LEX = {
+  energyPos: ['rested','refreshed','energized','energetic','fresh','slept well','slept great','good sleep','deep sleep','strong','healthy','recovered','well rested','great sleep'],
+  energyNeg: ['tired','exhausted','drained','no sleep','barely slept','couldnt sleep',"couldn't sleep",'insomnia','burnt out','burned out','sick','ill','hungover','bad sleep','slept bad','slept badly','slept terrible','slept awful','slept like','bad night','rough night','restless','wiped','knackered','shattered','fatigue','groggy','sleepy','headache','didnt sleep',"didn't sleep",'up all night'],
+  drivePos: ['excited','motivated','ready','determined','pumped','cant wait',"can't wait",'looking forward','driven','focused','hungry','fired up','eager','optimistic','confident','proud','happy','good mood'],
+  driveNeg: ['stuck','lost','unmotivated','dont care',"don't care",'pointless','hopeless','dread','dreading','anxious','anxiety','overwhelmed','depressed','depressing','numb','scared','afraid','stressed','panic','guilty','ashamed','burnout','empty','sad','miserable','angry','frustrated'],
+  vague: ['idk','i dont know',"i don't know",'dont know',"don't know",'not sure','maybe','whatever','dunno','no idea','some stuff','nothing much','nothing really','not really','anything','something','various','a few things','normal','usual','fine','ok','okay','meh','nan','n/a','none'],
+  obstacleSoft: ['phone','instagram','tiktok','youtube','social media','scroll','scrolling','doomscroll','procrastinat','distract','notification','games','gaming','netflix','reddit','twitter','discord','snapchat','whatsapp','tv','series','binge','browsing','internet'],
+  obstacleHard: ['kids','children','baby','commute','traffic','shift','overtime','meetings','family','chores','housework','pain','depress','anxiety','sick','illness','money','debt','exams','deadline','boss','argument','breakup','moving','court','hospital'],
+  structureLove: ['structure','schedule','routine','plan','planned','list','checklist','deadline','discipline','system','strict'],
+  structureHate: ['flexible','loose','freedom','spontaneous','hate schedules','no plan','wing it','improvise'],
+};
+
+/* Concrete-goal detector: real verbs people use for actual work */
+const CONCRETE_VERBS = ['finish','write','send','call','build','fix','clean','study','read','apply','submit','email','ship','launch','edit','record','draft','review','pay','book','train','run','cook','organize','organise','learn','practice','practise','code','design','plan','file','print','repair','wash','sort','pack','move','meet','revise','prepare','publish','post','make','create','start','deliver','install','sell','buy','register','sign','test','debug','refactor','present','pitch','apply'];
+
+/* ---------- 2. TEXT UTILS ---------- */
+
+function norm(s) { return (s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+
+function countHits(text, list) {
+  const t = norm(text);
+  let n = 0;
+  for (const w of list) if (t.includes(w)) n++;
+  return n;
+}
+
+function firstHit(text, list) {
+  const t = norm(text);
+  for (const w of list) if (t.includes(w)) return w;
+  return null;
+}
+
+/* Pull a plausible "hours of sleep" number out of free text */
+function extractSleepHours(text) {
+  const t = norm(text);
+  let m = t.match(/(\d{1,2})(?:\.\d)?\s*(?:h\b|hr|hrs|hour)/);
+  if (m) { const v = parseFloat(m[1]); if (v >= 0 && v <= 14) return v; }
+  m = t.match(/slept\s*(?:for\s*)?(\d{1,2})/);
+  if (m) { const v = parseFloat(m[1]); if (v >= 0 && v <= 14) return v; }
+  // "5-6 hours" style
+  m = t.match(/(\d{1,2})\s*-\s*(\d{1,2})\s*(?:h|hr|hour)/);
+  if (m) return (parseFloat(m[1]) + parseFloat(m[2])) / 2;
+  return null;
+}
+
+/* Pull free/discretionary hours out of free text */
+function extractFreeHours(text) {
+  const t = norm(text);
+  const m = t.match(/(\d{1,2})(?:\.\d)?\s*(?:h\b|hr|hrs|hour)/);
+  if (m) { const v = parseFloat(m[1]); if (v >= 0 && v <= 16) return v; }
+  const m2 = t.match(/\b(\d{1,2})\b/);
+  if (m2) { const v = parseFloat(m2[1]); if (v >= 0 && v <= 16) return v; }
+  return null;
+}
+
+/* Wake time, e.g. "7am", "07:30", "around 9" */
+function extractWakeTime(text) {
+  const t = norm(text);
+  let m = t.match(/(\d{1,2})[:.](\d{2})\s*(am|pm)?/);
+  if (m) {
+    let h = parseInt(m[1], 10);
+    if (m[3] === 'pm' && h < 12) h += 12;
+    if (m[3] === 'am' && h === 12) h = 0;
+    if (h >= 0 && h <= 23) return h;
+  }
+  m = t.match(/(\d{1,2})\s*(am|pm)/);
+  if (m) {
+    let h = parseInt(m[1], 10);
+    if (m[2] === 'pm' && h < 12) h += 12;
+    if (m[2] === 'am' && h === 12) h = 0;
+    if (h >= 0 && h <= 23) return h;
+  }
+  m = t.match(/\b(\d{1,2})\b/);
+  if (m) { const h = parseInt(m[1], 10); if (h >= 4 && h <= 12) return h; }
+  return null;
+}
+
+/* Is this answer specific enough to plan around? 0..1 */
+function specificity(text) {
+  const t = norm(text);
+  if (!t) return 0;
+  const words = t.split(' ').filter(Boolean).length;
+  if (words < 3) return 0.05;
+  let s = 0;
+  s += Math.min(words / 22, 1) * 0.35;                 // length
+  if (countHits(t, CONCRETE_VERBS) > 0) s += 0.28;      // an actual action
+  if (/\d/.test(t)) s += 0.14;                          // a number
+  if (/\b(at|by|before|after|until|then)\b/.test(t)) s += 0.10; // time framing
+  if (words > 8) s += 0.13;
+  const vagueHits = countHits(t, LEX.vague);
+  s -= vagueHits * 0.30;
+  return Math.max(0, Math.min(1, s));
+}
+
+/* Clip a phrase for quoting back at the user */
+function clip(text, n) {
+  const t = (text || '').trim().replace(/\s+/g, ' ');
+  if (t.length <= n) return t;
+  return t.slice(0, n - 1).trim() + '…';
+}
+
+/* Grab the meaty part of an answer to reuse as a task title */
+function asTaskPhrase(text, fallback) {
+  let t = (text || '').trim().replace(/\s+/g, ' ');
+  if (!t || specificity(t) < 0.18) return fallback;
+  t = t.replace(/^(i\s+(want|need|have|should|gotta|must)\s+to\s+|i\s+|to\s+|probably\s+|maybe\s+)/i, '');
+  t = t.replace(/[.!?]+$/, '');
+  const firstClause = t.split(/[.;]|\s+and\s+|,\s+/)[0];
+  const chosen = firstClause.length >= 10 ? firstClause : t;
+  return clip(chosen, 90).replace(/^./, c => c.toUpperCase());
+}
+
+/* ---------- 3. SIGNAL EXTRACTION ---------- */
+/*
+  answers: { key: "free text" }
+  Keys used by the core 7:
+    wake, keystone, freeHours, obstacles, peakTime, avoiding, feeling
+  Follow-ups add: sleepTypical, fixed, smallest, goodDay, breaker, styleStructure, dreading
+*/
+
+function extractSignals(answers, history) {
+  const A = answers || {};
+  const all = Object.values(A).join(' \n ');
+
+  /* --- energy: -1 .. +1 --- */
+  const sleepH = extractSleepHours(A.wake || '') ?? extractSleepHours(A.sleepTypical || '');
+  let energy = 0;
+  if (sleepH !== null) {
+    // 4h -> -0.75, 6h -> -0.2, 7.5h -> +0.35, 9h -> +0.5, 11h+ -> +0.15 (oversleep)
+    if (sleepH <= 8) energy += (sleepH - 6.4) * 0.30;
+    else energy += 0.48 - (sleepH - 8) * 0.14;
+  }
+  energy += Math.min(countHits(all, LEX.energyPos), 3) * 0.20;
+  energy -= Math.min(countHits(all, LEX.energyNeg), 4) * 0.24;
+  energy = Math.max(-1, Math.min(1, energy));
+
+  /* --- clarity: 0 .. 1 --- */
+  const kSpec = specificity(A.keystone || '');
+  const aSpec = specificity(A.avoiding || '');
+  const sSpec = specificity(A.smallest || '');
+  let clarity = kSpec * 0.60 + aSpec * 0.25 + sSpec * 0.15;
+  if (!A.smallest) clarity = kSpec * 0.70 + aSpec * 0.30;
+  clarity = Math.max(0, Math.min(1, clarity));
+
+  /* --- capacity: 0 .. 1 --- */
+  const freeH = extractFreeHours(A.freeHours || '');
+  let capacity;
+  if (freeH === null) capacity = 0.42;
+  else capacity = Math.max(0, Math.min(1, (freeH - 0.5) / 6.5)); // 0.5h->0, 7h->1
+  if (A.fixed && countHits(A.fixed, LEX.obstacleHard) >= 2) capacity -= 0.12;
+  capacity = Math.max(0, Math.min(1, capacity));
+
+  /* --- obstacle drag: 0 .. 1 --- */
+  const soft = countHits(all, LEX.obstacleSoft);
+  const hard = countHits(all, LEX.obstacleHard);
+  let drag = Math.min(soft, 4) * 0.13 + Math.min(hard, 4) * 0.17;
+  if (/procrastinat/.test(norm(all))) drag += 0.10;
+  drag = Math.max(0, Math.min(1, drag));
+
+  /* --- drive: -1 .. +1 --- */
+  let drive = 0;
+  drive += Math.min(countHits(all, LEX.drivePos), 3) * 0.24;
+  drive -= Math.min(countHits(all, LEX.driveNeg), 4) * 0.22;
+  const feelSpec = specificity(A.feeling || '');
+  drive += (feelSpec - 0.35) * 0.30;
+  drive = Math.max(-1, Math.min(1, drive));
+
+  /* --- depth of information: 0 .. 1 --- */
+  const vals = Object.values(A).filter(v => (v || '').trim().length > 0);
+  const avgLen = vals.length ? vals.reduce((s, v) => s + v.trim().length, 0) / vals.length : 0;
+  const depth = Math.max(0, Math.min(1, (avgLen - 12) / 105));
+
+  /* --- vagueness ratio --- */
+  const vagueCount = vals.filter(v => specificity(v) < 0.2).length;
+  const vagueRatio = vals.length ? vagueCount / vals.length : 1;
+
+  /* --- structure preference --- */
+  const wantsStructure =
+    countHits(all, LEX.structureLove) >= countHits(all, LEX.structureHate);
+
+  /* --- derived plan inputs --- */
+  const wakeHour = extractWakeTime(A.wake || '') ?? 8;
+  const peakText = norm(A.peakTime || '');
+  let peakHour;
+  if (/morning|early|am\b|sunrise|dawn/.test(peakText)) peakHour = Math.max(wakeHour + 1, 8);
+  else if (/night|late|midnight|evening|after dinner/.test(peakText)) peakHour = 20;
+  else if (/afternoon|lunch|midday|noon/.test(peakText)) peakHour = 14;
+  else peakHour = Math.max(wakeHour + 2, 10);
+  peakHour = Math.min(peakHour, 21);
+
+  return {
+    energy, clarity, capacity, drag, drive, depth, vagueRatio,
+    sleepH, freeH, wakeHour, peakHour, wantsStructure,
+    softObstacle: firstHit(all, LEX.obstacleSoft),
+    hardObstacle: firstHit(all, LEX.obstacleHard),
+    answeredCount: vals.length,
+    days: (history || []).length,
+  };
+}
+
+/* ---------- 4. CONFIDENCE ---------- */
+
+function computeConfidence(sig) {
+  const coverage = Math.min(sig.answeredCount / 7, 1);
+  let c =
+    0.30 * sig.depth +
+    0.28 * coverage +
+    0.24 * (1 - sig.vagueRatio) +
+    0.18 * (sig.clarity);
+  // knowing someone across days makes the read steadier
+  c += Math.min(sig.days * 0.05, 0.15);
+  return Math.max(0.05, Math.min(0.97, c));
+}
+
+/* ---------- 5. SCORE ---------- */
+
+const FLOOR = 20;
+const CEIL = 92;
+
+function computeScore(sig, history) {
+  const days = (history || []).length;
+  const momentum = Math.min(streakOf(history) * 2.4, 9);
+  const knowledge = Math.min(days * 1.7, 8);
+
+  const parts = {
+    base: 40,
+    energy: sig.energy * 13,
+    clarity: (sig.clarity - 0.35) * 17,
+    capacity: (sig.capacity - 0.40) * 12,
+    drag: -sig.drag * 12,
+    drive: sig.drive * 10,
+    depth: (sig.depth - 0.30) * 6,
+    momentum,
+    knowledge,
+  };
+
+  let raw = Object.values(parts).reduce((a, b) => a + b, 0);
+  raw = Math.max(FLOOR, Math.min(CEIL, raw));
+
+  const conf = computeConfidence(sig);
+  const width = Math.round(4 + (1 - conf) * 5); // 4..9 points wide
+
+  let low = Math.round(raw - width / 2);
+  let high = low + width;
+
+  // Day-over-day rule: never fall more than 10 points below yesterday
+  const prev = (history || [])[history.length - 1];
+  let floored = false;
+  if (prev) {
+    const minLow = prev.low - 10;
+    if (low < minLow) { const d = minLow - low; low += d; high += d; floored = true; }
+  }
+
+  low = Math.max(FLOOR, low);
+  high = Math.min(CEIL + 4, Math.max(low + 3, high));
+
+  return { low, high, raw: Math.round(raw), conf, width, parts, floored, momentum, knowledge };
+}
+
+function streakOf(history) {
+  let s = 0;
+  for (let i = (history || []).length - 1; i >= 0; i--) {
+    if (history[i].completed) s++; else if (history[i].shielded) continue; else break;
+  }
+  return s;
+}
+
+/* Should we keep asking? */
+function needsMoreQuestions(sig, score, askedCount) {
+  if (askedCount >= 20) return false;
+  if (score.raw < 24) return true;       // prediction is scraping the floor
+  if (score.conf < 0.50) return true;    // we're guessing
+  if (sig.vagueRatio > 0.45) return true; // too many non-answers
+  return false;
+}
+
+/* ---------- 6. TASK GENERATION ---------- */
+
+function fmtHour(h) {
+  const hh = ((Math.floor(h) % 24) + 24) % 24;
+  const m = Math.round((h - Math.floor(h)) * 60);
+  const ampm = hh < 12 ? 'AM' : 'PM';
+  let disp = hh % 12; if (disp === 0) disp = 12;
+  return `${disp}:${String(m).padStart(2, '0')} ${ampm}`;
+}
+
+function buildTasks(sig, A) {
+  const t = [];
+  const wake = sig.wakeHour;
+  const peak = sig.peakHour;
+
+  /* 1: the opening move, tuned to energy */
+  if (sig.energy < -0.2 || sig.softStart) {
+    t.push({
+      time: fmtHour(wake),
+      title: 'Low-friction start: water, daylight, 10 minutes outside',
+      why: sig.energy < -0.2 ? 'Your answers read tired. Forcing a hard start on low energy is how days collapse before 10am.' : 'You told the witch your mornings run slow. A soft start keeps the day from collapsing before 10am.',
+      weight: 10, tag: 'recovery',
+    });
+  } else {
+    t.push({
+      time: fmtHour(wake),
+      title: 'First 25 minutes: no phone, no feed',
+      why: 'Protecting the first block of the day is the cheapest productivity you will ever buy.',
+      weight: 10, tag: 'anchor',
+    });
+  }
+
+  /* 2: obstacle mitigation, placed before the deep work */
+  const obs = sig.softObstacle;
+  if (sig.witchThief) t.push(thiefTask(sig, peak));
+  else if (obs && sig.drag > 0.15) {
+    t.push({
+      time: fmtHour(peak - 0.25),
+      title: `Put ${obs} out of reach before the deep block`,
+      why: sig.obstacleFromProfile ? `You confirmed ${obs} and said it's been taking your time. Willpower loses to proximity. Distance wins.` : `You named ${obs} yourself. Willpower loses to proximity. Distance wins.`,
+      weight: 12, tag: 'defense',
+    });
+  } else if (sig.hardObstacle && sig.drag > 0.3) {
+    t.push({
+      time: fmtHour(peak - 0.5),
+      title: `Tell someone you need one protected block and say the exact time out loud`,
+      why: `${sig.hardObstacle} is not something you can willpower around. It has to be negotiated in advance.`,
+      weight: 12, tag: 'defense',
+    });
+  }
+
+  /* 3: the keystone */
+  const keystone = asTaskPhrase(A.keystone, 'The one thing that would make tomorrow count');
+  const blockLen = sig.capacity > 0.6 ? 90 : sig.capacity > 0.3 ? 60 : 40;
+  t.push({
+    time: `${fmtHour(peak)} · ${blockLen} min`,
+    title: keystone,
+    why: 'This is your stated keystone, placed at the hour you said your brain is sharpest.',
+    weight: 30, tag: 'keystone',
+  });
+
+  /* 4: the avoided thing, shrunk until it's not scary */
+  const avoided = asTaskPhrase(A.smallest || A.avoiding, null);
+  if (avoided) {
+    t.push({
+      time: `${fmtHour(peak + blockLen / 60 + 0.5)} · 15 min`,
+      title: `15-minute version of: ${avoided}`,
+      why: 'Avoidance shrinks when the task does. Fifteen minutes, timer on, stop when it rings even if it is going well.',
+      weight: 18, tag: 'avoidance',
+    });
+  }
+
+  /* 5: supporting block, only if there is room */
+  if (sig.capacity > 0.35) {
+    t.push({
+      time: `${fmtHour(peak + blockLen / 60 + 1.25)} · 45 min`,
+      title: sig.wantsStructure ? 'Second block: clear the admin pile in one pass' : 'Second block: whatever moved today, push it one step further',
+      why: sig.wantsStructure ? 'You lean toward structure, so a named container beats "get to it later".' : 'You lean loose, so this block has a direction but no fixed contents.',
+      weight: 12, tag: 'support',
+    });
+  }
+
+  /* 5b: profile hooks (only when the person confirmed accounts) */
+  if (sig.profile) addProfileTasks(t, sig, A, 'day');
+
+  /* 6: one tiny guaranteed win */
+  t.push({
+    time: 'Anytime',
+    title: sig.drive < -0.1 ? 'One tiny win: make the bed, or clear one surface' : 'One tiny win: finish something small you have been leaving half-done',
+    why: 'A day with one certain completion in it is measurably harder to write off.',
+    weight: 8, tag: 'win',
+  });
+
+  /* 6b: evening profile hook, before shutdown so shutdown stays last */
+  if (sig.profile) addProfileTasks(t, sig, A, 'eve');
+
+  /* 7: shutdown, always in the evening and always last */
+  let shutdown = Math.min(Math.max(peak + 6, 20.5), 22.5);
+  if (sig.cutoffHour != null && sig.cutoffHour >= shutdown) shutdown = sig.cutoffHour + 0.25; // close the day after games-off (may pass midnight)
+  t.push({
+    time: fmtHour(shutdown),
+    title: 'Shutdown: write tomorrow\'s one thing on paper, then stop',
+    why: 'Closing the loop is what turns one good day into a streak instead of a spike.',
+    weight: 10, tag: 'close',
+  });
+
+  /* witch notes (only from tapped traits) */
+  if (sig.traitNotes) t.forEach(x => { const n = sig.traitNotes[x.tag]; if (n) x.why += ' ' + n; });
+
+  /* normalise weights to 100 */
+  const total = t.reduce((s, x) => s + x.weight, 0);
+  t.forEach(x => x.weight = Math.round((x.weight / total) * 100));
+  const drift = 100 - t.reduce((s, x) => s + x.weight, 0);
+  t[0].weight += drift;
+
+  return t;
+}
+
+/* Re-generate after the user says "I don't like these" */
+function adjustTasks(tasks, note, sig) {
+  const n = norm(note);
+  let out = tasks.map(x => Object.assign({}, x));
+
+  if (/less|fewer|too many|shorter|lighter|overwhelm|too much/.test(n)) {
+    out = out.filter(x => ['keystone', 'win', 'close', 'anchor'].includes(x.tag));
+    out.forEach(x => { if (x.tag === 'keystone') x.time = x.time.replace(/\d+ min/, '45 min'); });
+  }
+  if (/more|harder|push|extra|not enough|easy/.test(n)) {
+    out.push({ time: 'Evening · 30 min', title: 'Stretch block: take the keystone one step past "done"', why: 'You asked for more, so this one is deliberately uncomfortable.', weight: 10, tag: 'stretch' });
+  }
+  if (/morning|earlier|early/.test(n)) {
+    out.forEach(x => { if (x.tag === 'keystone') x.time = `${fmtHour(Math.max(sig.wakeHour + 1, 7))} · 60 min`; });
+  }
+  if (/night|later|evening|afternoon/.test(n)) {
+    out.forEach(x => { if (x.tag === 'keystone') x.time = `${fmtHour(19)} · 60 min`; });
+  }
+  if (/gym|workout|exercise|run|walk|sport|training/.test(n) && !out.some(x => x.tag === 'body')) {
+    out.splice(out.length - 1, 0, { time: 'Late afternoon · 40 min', title: 'Move your body. You asked for it, so it counts', why: 'You raised it unprompted, which usually means it matters more than it sounds.', weight: 10, tag: 'body' });
+  }
+  if (/rest|break|relax|fun|enjoy|slow/.test(n)) {
+    out.splice(out.length - 1, 0, { time: 'Evening', title: 'Protected downtime: no screens, no guilt, no catching up', why: 'Scheduled rest is the difference between a streak and a burnout.', weight: 8, tag: 'rest' });
+  }
+
+  const total = out.reduce((s, x) => s + x.weight, 0);
+  out.forEach(x => x.weight = Math.round((x.weight / total) * 100));
+  const drift = 100 - out.reduce((s, x) => s + x.weight, 0);
+  out[0].weight += drift;
+  return out;
+}
+
+/* ---------- 7. QUESTION BANKS ---------- */
+
+const CORE_7 = [
+  { key: 'wake',      q: 'What time do you usually wake up, and how did you sleep last night?', hint: 'A time and a few honest words about the sleep.' },
+  { key: 'keystone',  q: 'What is the one thing that, if you finished it tomorrow, would make the day feel worth it?', hint: 'One thing. Be as specific as you can.' },
+  { key: 'freeHours', q: 'Roughly how many hours tomorrow are actually yours, not counting work, class, or obligations?', hint: 'A number is enough.' },
+  { key: 'obstacles', q: 'What has been getting in your way lately? Name what actually steals the time.', hint: 'The real one, not the respectable one.' },
+  { key: 'peakTime',  q: 'When during the day is your brain sharpest, and when does it fall off a cliff?', hint: 'Morning, afternoon, night, and when you crash.' },
+  { key: 'avoiding',  q: 'What are you avoiding right now that you know you should be doing?', hint: 'Everyone has one. Naming it is most of the work.' },
+  { key: 'feeling',   q: 'How do you want to feel at the end of tomorrow?', hint: 'One or two words, then why.' },
+];
+
+const FOLLOWUPS = [
+  { key: 'sleepTypical',    q: 'How many hours of sleep do you actually get on a normal night? Just the number is fine.', hint: 'The real number, not the target.' },
+  { key: 'fixed',          q: 'What is already locked into tomorrow? List the fixed commitments and roughly when.', hint: 'Work, class, appointments, people.' },
+  { key: 'smallest',       q: 'What is the smallest possible version of the thing you are avoiding?', hint: 'Small enough that refusing would feel silly.' },
+  { key: 'breaker',        q: 'What usually breaks your momentum first: your phone, other people, or your own head?', hint: 'Pick one and say when it tends to hit.' },
+  { key: 'goodDay',        q: 'Think of the last genuinely good day you had. What made it good?', hint: 'What actually happened, not how it felt.' },
+  { key: 'styleStructure', q: 'Do you do better with a tight schedule or loose blocks you fill in yourself?', hint: 'Answer for the person you are, not the one you want to be.' },
+  { key: 'dreading',       q: 'Is there anything about tomorrow you are already dreading?', hint: 'If yes, say what. If no, say no.' },
+];
+
+const WILDCARDS = [
+  'Hunch: you plan for the person you wish you were, not the one who will actually wake up tomorrow. Fair or unfair?',
+  'You have talked about time, but barely about energy. Is the real shortage actually energy?',
+  'Who in your life would notice if you had a genuinely good day tomorrow?',
+  'What would you do tomorrow purely because you would enjoy it, with no productive justification?',
+  'If tomorrow goes badly, what is the most likely reason? Be honest, you already know.',
+  'Is there a conversation you keep putting off? Who with?',
+  'What is something you are good at that you have not used in a while?',
+  'Be honest: is the thing you keep calling a priority actually a priority?',
+];
+
+/* Day 2+: questions built from what they already told us */
+function buildPersonalQuestions(history, dayIndex, profile) {
+  const prev = history[history.length - 1];
+  const A = prev.answers || {};
+  const qs = [];
+
+  const keystone = clip(asTaskPhrase(A.keystone, 'your keystone'), 55);
+  qs.push({ key: 'keystoneResult', q: `Your keystone was "${keystone}". What actually happened with it?`, hint: 'Done, half-done, untouched, and why.' });
+
+  if (A.avoiding && specificity(A.avoiding) > 0.2) {
+    qs.push({ key: 'avoidanceResult', q: `You said you were avoiding "${clip(asTaskPhrase(A.avoiding, 'it'), 45)}". Did you touch it?`, hint: 'Even fifteen minutes counts. Say how it felt.' });
+  }
+
+  if (prev.sig && prev.sig.softObstacle) {
+    qs.push({ key: 'obstacleResult', q: `Did ${prev.sig.softObstacle} get you again today? Roughly what time did it start?`, hint: 'The time matters more than the amount.' });
+  }
+
+  qs.push({ key: 'wake', q: 'How did you sleep last night, and how does your body feel right now?', hint: 'Hours, then honestly how you feel.' });
+  qs.push({ key: 'breakPoint', q: 'Where exactly did today break down? Name the moment, not the mood.', hint: '"Around 2pm when…" is the shape of a useful answer.' });
+  qs.push({ key: 'keystone', q: 'What is tomorrow\'s one thing that would make the day count?', hint: 'Specific beats ambitious.' });
+  qs.push({ key: 'freeHours', q: 'How many hours tomorrow are genuinely yours?', hint: 'A number.' });
+
+  // the wild guess: rotates, and stays a real question
+  qs.push({ key: 'wild', q: WILDCARDS[(dayIndex * 3) % WILDCARDS.length], hint: 'No wrong answer. This one is me testing a theory about you.' });
+
+  // profile: one targeted follow-up, same key so the task hooks keep working
+  if (profile) {
+    const add = selectTargeted(profile).adds[0];
+    if (add) {
+      const q = Object.assign({}, add);
+      const prevA = answered(A, q.key) ? A[q.key].trim() : '';
+      if (prevA) q.q = prevA.length <= 40 ? `Yesterday you said "${prevA.replace(/[.!?…]+$/, '')}". ${q.q}` : `Same question as yesterday. ${q.q}`;
+      qs.splice(qs.length - 1, 0, q);
+    }
+  }
+  if (answered(A, 'gameCutoff')) {
+    const oq = qs.find(x => x.key === 'obstacleResult');
+    const g = A.gameCutoff.trim().replace(/[.!?…]+$/, '');
+    if (oq) oq.q = g.length <= 30 ? `Your games-off plan was "${g}". Did it hold? When did you actually stop?` : 'Did your games-off plan hold? When did you actually stop?';
+  }
+
+  return qs;
+}
+
+/* ============================================================
+   SHERLOCK PROFILE: consent-first, confirmed accounts only
+   ============================================================ */
+
+/* Site catalogue (alphabetical, like the CLI). {} = handle. */
+const SITES = [
+  { name: 'ArtStation',    url: 'https://www.artstation.com/{}',              cat: 'art',      p: .14 },
+  { name: 'Bandcamp',      url: 'https://bandcamp.com/{}',                    cat: 'music',    p: .12, maker: true },
+  { name: 'Behance',       url: 'https://www.behance.net/{}',                 cat: 'art',      p: .20 },
+  { name: 'Chess.com',     url: 'https://www.chess.com/member/{}',            cat: 'puzzles',  p: .30 },
+  { name: 'Codecademy',    url: 'https://www.codecademy.com/profiles/{}',     cat: 'learning', p: .15 },
+  { name: 'Codewars',      url: 'https://www.codewars.com/users/{}',          cat: 'dev',      p: .10 },
+  { name: 'DeviantArt',    url: 'https://www.deviantart.com/{}',              cat: 'art',      p: .20 },
+  { name: 'Dribbble',      url: 'https://dribbble.com/{}',                    cat: 'art',      p: .14 },
+  { name: 'Duolingo',      url: 'https://www.duolingo.com/profile/{}',        cat: 'learning', p: .35 },
+  { name: 'GitHub',        url: 'https://github.com/{}',                      cat: 'dev',      p: .50 },
+  { name: 'GitLab',        url: 'https://gitlab.com/{}',                      cat: 'dev',      p: .16 },
+  { name: 'Goodreads',     url: 'https://www.goodreads.com/{}',               cat: 'reading',  p: .28 },
+  { name: 'itch.io',       url: 'https://{}.itch.io/',                        cat: 'gamedev',  p: .20 },
+  { name: 'Kaggle',        url: 'https://www.kaggle.com/{}',                  cat: 'dev',      p: .12 },
+  { name: 'Last.fm',       url: 'https://www.last.fm/user/{}',                cat: 'music',    p: .20 },
+  { name: 'LeetCode',      url: 'https://leetcode.com/u/{}',                  cat: 'dev',      p: .22 },
+  { name: 'Letterboxd',    url: 'https://letterboxd.com/{}',                  cat: 'video',    p: .25 },
+  { name: 'Lichess',       url: 'https://lichess.org/@/{}',                   cat: 'puzzles',  p: .18 },
+  { name: 'Medium',        url: 'https://medium.com/@{}',                     cat: 'writing',  p: .30 },
+  { name: 'MyFitnessPal',  url: 'https://www.myfitnesspal.com/profile/{}',    cat: 'fitness',  p: .15 },
+  { name: 'osu!',          url: 'https://osu.ppy.sh/users/{}',                cat: 'games',    p: .12 },
+  { name: 'Pinterest',     url: 'https://www.pinterest.com/{}/',              cat: 'social',   p: .45 },
+  { name: 'Reddit',        url: 'https://www.reddit.com/user/{}',             cat: 'social',   p: .50 },
+  { name: 'Replit',        url: 'https://replit.com/@{}',                     cat: 'dev',      p: .15 },
+  { name: 'Roblox',        url: 'https://www.roblox.com/user.aspx?username={}', cat: 'games',  p: .25 },
+  { name: 'SoundCloud',    url: 'https://soundcloud.com/{}',                  cat: 'music',    p: .30, maker: true },
+  { name: 'Speedrun.com',  url: 'https://www.speedrun.com/users/{}',          cat: 'games',    p: .08 },
+  { name: 'Spotify',       url: 'https://open.spotify.com/user/{}',           cat: 'music',    p: .50 },
+  { name: 'Steam',         url: 'https://steamcommunity.com/id/{}',           cat: 'games',    p: .42 },
+  { name: 'Strava',        url: 'https://www.strava.com/athletes/{}',         cat: 'fitness',  p: .25 },
+  { name: 'Substack',      url: 'https://{}.substack.com',                    cat: 'writing',  p: .10 },
+  { name: 'TikTok',        url: 'https://www.tiktok.com/@{}',                 cat: 'social',   p: .50 },
+  { name: 'Tumblr',        url: 'https://{}.tumblr.com',                      cat: 'social',   p: .18 },
+  { name: 'Twitch',        url: 'https://www.twitch.tv/{}',                   cat: 'video',    p: .38 },
+  { name: 'Wattpad',       url: 'https://www.wattpad.com/user/{}',            cat: 'reading',  p: .14 },
+  { name: 'X',             url: 'https://x.com/{}',                           cat: 'social',   p: .55 },
+  { name: 'Xbox Gamertag', url: 'https://xboxgamertag.com/search/{}',         cat: 'games',    p: .20 },
+  { name: 'YouTube',       url: 'https://www.youtube.com/@{}',                cat: 'video',    p: .48 },
+];
+
+const CATS = {
+  fitness:  { label: 'Fitness',         trait: 'You train, so a session belongs on the plan, not in a maybe.' },
+  games:    { label: 'Games',           trait: 'You play.', risk: 'Evening gaming can quietly eat the hours after dinner.' },
+  video:    { label: 'Video',           trait: 'You watch or stream.', risk: 'Watching can start "for one episode" and take the evening.' },
+  dev:      { label: 'Code',            trait: 'You build software, so a keystone you can ship fits you.' },
+  gamedev:  { label: 'Game dev',        trait: 'You make games. A named feature beats "work on the game".' },
+  learning: { label: 'Learning',        trait: 'You keep practice streaks, so small daily reps suit you.' },
+  reading:  { label: 'Reading',         trait: 'You read. 20 minutes is a cheap, real win.' },
+  puzzles:  { label: 'Chess & puzzles', trait: 'You like quick games of thought.', risk: '"One quick game" can turn into ten.' },
+  music:    { label: 'Music',           trait: 'Music is part of how you work.', makerTrait: 'You make music.' },
+  writing:  { label: 'Writing',         trait: 'You publish writing.' },
+  art:      { label: 'Art & design',    trait: 'You make visual work.' },
+  social:   { label: 'Social',          trait: "You're on feeds.", risk: 'Feeds can quietly take your first hour.' },
+};
+const CAT_ORDER = Object.keys(CATS);
+const ADD_ORDER = ['fitness', 'games', 'video', 'learning', 'reading', 'puzzles', 'music'];
+const PKEY = 'bestday.v1.profile';
+const DEMO_HANDLE = 'tinyforge'; // generic demo handle: finds GitHub, Steam, Strava and more
+
+/* ---------- handle ---------- */
+function normHandle(raw) {
+  const h = String(raw || '').trim()
+    .replace(/^(https?:\/\/)?(www\.)?instagram\.com\/([^/?#]+).*$/i, '$3') // pasted profile link
+    .replace(/^@+/, '').toLowerCase();
+  if (!h) return { ok: false, handle: '', err: '' };
+  if (!/^[a-z0-9._]+$/.test(h)) return { ok: false, handle: h, err: 'Instagram handles use only letters, numbers, periods and underscores.' };
+  if (h.length > 30) return { ok: false, handle: h, err: "That's longer than 30 characters, which is Instagram's limit." };
+  if (/^\.|\.$|\.\./.test(h)) return { ok: false, handle: h, err: "A handle can't start or end with a period, or have two in a row." };
+  return { ok: true, handle: h, err: '' };
+}
+
+/* ---------- deterministic simulator ---------- */
+function fnv1a(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const siteRec = (s, h) => ({ site: s.name, url: s.url.replace('{}', h), category: s.cat, maker: !!s.maker });
+
+function simulateFound(h) {
+  // persona: two affinity categories so the result reads like one coherent person
+  const r0 = mulberry32(fnv1a(h));
+  const pool = ['dev', 'gamedev', 'games', 'fitness', 'music', 'learning', 'reading', 'writing', 'art', 'video', 'puzzles'];
+  const aff = [];
+  while (aff.length < 2) aff.push(pool.splice(Math.floor(r0() * pool.length), 1)[0]);
+  const lenF = Math.max(0.45, Math.min(1.25, 1.5 - 0.06 * h.length)); // short handles are taken more often
+  const symF = /[._0-9]/.test(h) ? 0.85 : 1;
+  return SITES.filter(s => {
+    const affF = s.cat === 'social' ? 1 : (aff.includes(s.cat) ? 1.7 : 0.75);
+    const p = Math.min(0.92, s.p * lenF * symF * affF);
+    return mulberry32(fnv1a(h + '|' + s.name))() < p;
+  }).map(s => siteRec(s, h));
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* SHERLOCK BOUNDARY.
+   Prototype: simulated, deterministic per handle; nothing is contacted.
+   A real backend would need:
+   - a server: Sherlock is a Python CLI and cannot run in a browser; sites block CORS,
+     and this host forbids fetch, so it must be hosted elsewhere
+   - to run `sherlock <handle> --print-found --timeout 10 --csv` and stream each hit
+     (SSE/WebSocket) into onProgress
+   - proof the person owns the handle (Instagram OAuth), so nobody can profile someone else
+   - rate limiting and abuse controls
+   - no logging or retention of handles or results server-side
+   Same contract: resolves to [{site, url, category}] or null if cancelled. */
+async function runSherlock(handle, { onProgress, ctl }) {
+  const found = simulateFound(handle);
+  const step = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 30 : 115;
+  for (let i = 0; i < SITES.length; i++) {
+    if (ctl.cancelled || ctl.run !== S.scanRun) return null;
+    const f = found.find(x => x.site === SITES[i].name);
+    onProgress({ i: i + 1, n: SITES.length, site: SITES[i].name, found: !!f, url: f ? f.url : null });
+    if (!ctl.fast) await sleep(step);
+  }
+  if (ctl.cancelled || ctl.run !== S.scanRun) return null;
+  return found;
+}
+
+/* ---------- profile ---------- */
+function buildProfile(handle, accounts) {
+  const by = {};
+  accounts.forEach(a => { (by[a.category] = by[a.category] || []).push(a.site); });
+  const cats = Object.keys(by).map(id => ({ id, label: CATS[id].label, count: by[id].length, sites: by[id] }))
+    .sort((a, b) => b.count - a.count || CAT_ORDER.indexOf(a.id) - CAT_ORDER.indexOf(b.id));
+  return { handle, accounts, cats, musicMaker: accounts.some(a => a.maker) };
+}
+
+const hasCat = (p, id) => p.cats.some(c => c.id === id);
+function joinAnd(a) { return a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+function catList(p, ids, max = 2) {
+  const out = [];
+  for (const id of [].concat(ids)) { const c = p.cats.find(x => x.id === id); if (c) out.push(...c.sites); }
+  return out.slice(0, max);
+}
+const catSites = (p, ids, max = 2) => joinAnd(catList(p, ids, max));
+/* the site people think of first, for "put X out of reach" */
+const RISK_PRIO = ['Steam', 'YouTube', 'TikTok', 'Twitch', 'Xbox Gamertag', 'Roblox', 'Reddit', 'X', 'Pinterest', 'Tumblr', 'Letterboxd', 'osu!', 'Speedrun.com'];
+const riskSite = (p, id) => p.cats.find(c => c.id === id).sites.slice().sort((a, b) => (RISK_PRIO.indexOf(a) + 1 || 99) - (RISK_PRIO.indexOf(b) + 1 || 99))[0];
+
+/* Pick targeted questions from confirmed categories only */
+function selectTargeted(p) {
+  const res = { keystone: null, obstacles: null, adds: [] };
+  if (!p) return res;
+  const mk = (key, q, hint, card, src) => ({ key, q, hint, card, src });
+
+  /* keystone rephrase, fixed priority */
+  if (hasCat(p, 'dev') && hasCat(p, 'gamedev')) {
+    const s = joinAnd([...catList(p, 'dev'), 'itch.io']);
+    res.keystone = mk('keystone', `${s}: which project are you shipping tomorrow, and what's the one piece that would make the day count?`, 'Name the project and the piece. "Finish the jump physics" beats "work on the game".', "The project you're shipping, by name", s);
+  } else if (hasCat(p, 'gamedev')) {
+    res.keystone = mk('keystone', "You're on itch.io. What's the one thing in your game you'd finish tomorrow that would make the day worth it?", 'A feature, a level, a bug. Name it.', "The game feature you'll finish", catSites(p, 'gamedev'));
+  } else if (hasCat(p, 'dev')) {
+    const s = catSites(p, 'dev');
+    res.keystone = mk('keystone', `You're on ${s}. What's the one thing you'd finish or ship tomorrow that would make the day worth it?`, 'A feature, a bug, a PR. Name it.', "What you'll ship, by name", s);
+  } else if (hasCat(p, 'art')) {
+    const s = catSites(p, 'art');
+    res.keystone = mk('keystone', `You're on ${s}. What's the one piece of work you'd finish tomorrow that would make the day count?`, 'The piece, and what "done" looks like.', "The piece you'll finish", s);
+  } else if (hasCat(p, 'writing')) {
+    const s = catSites(p, 'writing');
+    res.keystone = mk('keystone', `You write on ${s}. What's the one thing you'd finish or publish tomorrow?`, 'A draft, an edit, a post. Name it.', "What you'll publish", s);
+  } else if (hasCat(p, 'music') && p.musicMaker) {
+    const s = p.accounts.filter(a => a.maker).map(a => a.site).slice(0, 2).join(' and ');
+    res.keystone = mk('keystone', `You put music on ${s}. What's the one track or task you'd finish tomorrow?`, 'A mix, a section, an upload. Name it.', "The track you'll finish", s);
+  }
+
+  /* obstacles rephrase: highest-count of games / video / social */
+  const obsCat = topRisk(p);
+  if (obsCat === 'games') { const s = catSites(p, 'games'); res.obstacles = mk('obstacles', `You're on ${s}. How much of your free time goes to games lately, and when does it usually start?`, 'Name it, and roughly when it starts.', 'Whether gaming is eating your time', s); }
+  if (obsCat === 'video') { const s = catSites(p, 'video'); res.obstacles = mk('obstacles', `${s}: how much of your free time goes to watching lately, and when does it usually start?`, 'The start time matters more than the total.', 'How much watching takes', s); }
+  if (obsCat === 'social') { const s = catSites(p, 'social'); res.obstacles = mk('obstacles', `You're on ${s}. Be honest: how much of your day goes to feeds, and when does the scroll start?`, 'The real one, not the respectable one.', 'When the scroll starts', s); }
+
+  /* add-ons: rank categories by count, ties by ADD_ORDER, take two */
+  const ranked = p.cats.filter(c => ADD_ORDER.includes(c.id))
+    .sort((a, b) => b.count - a.count || ADD_ORDER.indexOf(a.id) - ADD_ORDER.indexOf(b.id));
+  for (const c of ranked) {
+    if (res.adds.length >= 2) break;
+    let q = null;
+    if (c.id === 'fitness') { const s = catSites(p, 'fitness'); q = mk('trainPlan', `You're on ${s}. Is tomorrow a training day? What, and when?`, '"5k at 7am" or "rest day, legs are done". Both help.', 'Your training session, at a set time', s); }
+    if ((c.id === 'games' || c.id === 'video') && !res.adds.some(a => a.key === 'gameCutoff')) {
+      const s = catSites(p, ['games', 'video']);
+      q = hasCat(p, 'games')
+        ? mk('gameCutoff', `${s}: how do you keep gaming from eating your evening? What time will you switch it off tomorrow?`, 'A hard stop time beats "not too late".', 'A hard stop for games or streams', s)
+        : mk('gameCutoff', `${s}: how do you keep watching from eating your evening? What time will you switch it off tomorrow?`, 'A hard stop time beats "not too late".', 'A hard stop for games or streams', s);
+    }
+    if (c.id === 'learning') { const s = catSites(p, 'learning'); q = mk('practiceSlot', `${s}: when does tomorrow's practice happen, and for how long?`, 'Tie it to something you already do, like "after coffee, 10 min".', 'When your daily practice happens', s); }
+    if (c.id === 'reading') { const s = catSites(p, 'reading'); q = mk('readSlot', `${s}: what are you reading, and when could 20 minutes of it happen tomorrow?`, 'The book, then the slot.', '20 minutes with your book', s); }
+    if (c.id === 'puzzles') { const s = catSites(p, 'puzzles'); q = mk('puzzleCap', `${s}: is a quick game a break for you, or a trap that turns into ten? How many tomorrow?`, 'A number, and when.', 'A cap on quick games', s); }
+    if (c.id === 'music' && !p.musicMaker) { const s = catSites(p, 'music'); q = mk('musicFocus', `You're on ${s}. What do you put on for focus, and does it actually help?`, "Be honest if it's a distraction.", 'Your focus soundtrack', s); }
+    if (q) res.adds.push(q);
+  }
+  return res;
+}
+
+/* highest-count risky category, ties games > video > social */
+function topRisk(p) {
+  const order = ['games', 'video', 'social'];
+  const c = p.cats.filter(x => order.includes(x.id))
+    .sort((a, b) => b.count - a.count || order.indexOf(a.id) - order.indexOf(b.id))[0];
+  return c ? c.id : null;
+}
+
+function buildDay1Questions(profile) {
+  if (!profile) return CORE_7.slice();
+  const t = selectTargeted(profile);
+  const qs = CORE_7.map(q => Object.assign({}, q));
+  ['keystone', 'obstacles'].forEach(k => {
+    if (t[k]) { const i = qs.findIndex(q => q.key === k); qs[i] = Object.assign({}, t[k]); }
+  });
+  const fi = qs.findIndex(q => q.key === 'feeling');
+  qs.splice(fi, 0, ...t.adds.map(a => Object.assign({}, a)));
+  return qs;
+}
+
+/* ---------- signal + task hooks ---------- */
+// "off at 10:30" is an answer, not a denial; only a bare "off"/"rest" counts as one
+// a reply that carries a time ("no games after 10pm") is an answer, not a denial
+function isDenial(t) { const n = norm(t); return (/^(no|nope|nah|not really|never|rarely|i don'?t|rest day|day off|off day)\b/.test(n) && !/\d/.test(n)) || /^(rest|off|none)[.!]?$/.test(n); }
+const answered = (A, k) => !!(A[k] && A[k].trim() && !isDenial(A[k]));
+
+function extractClockHour(text, pmBias) {
+  const t = norm(text);
+  // 1) explicit am/pm wins ("3.50 miles at 7am" → 7)
+  let m = t.match(/\b(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)\b/);
+  if (m) {
+    let h = parseInt(m[1], 10); const mins = m[2] ? parseInt(m[2], 10) : 0;
+    if (m[3] === 'pm' && h < 12) h += 12;
+    if (m[3] === 'am' && h === 12) h = 0;
+    if (h >= 0 && h <= 23 && mins < 60) return h + mins / 60;
+  }
+  // 2) hh:mm / hh.mm
+  m = t.match(/\b(\d{1,2})[:.](\d{2})\b/);
+  if (m) {
+    let h = parseInt(m[1], 10); const mins = parseInt(m[2], 10);
+    if (pmBias && h >= 1 && h <= 11) h += 12;
+    if (h >= 0 && h <= 23 && mins < 60) return h + mins / 60;
+  }
+  // 3) last bare number that is an hour, not a quantity ("45 min run at 6" → 6, "2 hours max" → none)
+  const bare = [...t.matchAll(/\b(\d{1,2})\b(?!\s*(?:h\b|hr|hour|min|k\b|km|mi|x\b|games?|times?|episodes?|matches?))/g)]
+    .map(x => parseInt(x[1], 10)).filter(h => h <= 23);
+  if (bare.length) {
+    let h = bare[bare.length - 1];
+    if (pmBias && h >= 1 && h <= 11) h += 12;
+    return h;
+  }
+  return null;
+}
+
+/* Stop time for games: evening or after midnight (as 24+), never a morning hour */
+function cutoffHourOf(text) {
+  const parts = String(text || '').split(/[.!?;]+\s*/).filter(x => /\d|midnight/i.test(x));
+  if (parts.length > 1) text = parts[parts.length - 1];
+  const n = norm(text);
+  if (/midnight/.test(n)) return 24;
+  let h = extractClockHour(text, true);
+  if (h === null) return null;
+  if (h >= 12 && h < 13 && !/pm|noon/.test(n)) h += 12; // a bare "12" for games-off means midnight
+  if (h < 5) h += 24;           // "1am" means after midnight
+  return h >= 17 ? h : null;     // a morning or afternoon "stop" is not an evening cutoff
+}
+
+/* Profile only moves the score through drag, and only via what the person typed */
+function applyProfile(sig, profile, A) {
+  if (!profile) return sig;
+  const s = Object.assign({}, sig);
+  const day1 = buildDay1Questions(profile);
+  s.profile = { cats: profile.cats.map(c => c.id), sites: Object.fromEntries(profile.cats.map(c => [c.id, c.sites])), adds: day1.filter(q => !CORE_7.some(c => c.key === q.key)).map(q => q.key) };
+  if (answered(A, 'gameCutoff')) {
+    const h = cutoffHourOf(A.gameCutoff);
+    if (h !== null) { s.cutoffHour = h; s.drag -= 0.05; } else s.drag += 0.04;
+  }
+  // applied after the cutoff credit, so an admitted distraction still gets its defense task
+  const risk = topRisk(profile);
+  const ob = A.obstacles || '';
+  const admits = ob.trim() && !isDenial(ob)
+    && !/\b(not|isn'?t|no|nothing|fine)\b/.test(norm(ob))   // "not gaming", "nothing really", "I am fine"
+    && !(!sig.softObstacle && sig.hardObstacle);              // "meetings and my kids" is a different thief
+  if (risk && admits) {
+    if (!s.softObstacle) { s.softObstacle = riskSite(profile, risk); s.obstacleFromProfile = true; }
+    s.drag = Math.max(s.drag, 0.16);
+  }
+  if (answered(A, 'trainPlan')) { s.trainDay = true; s.trainHour = extractClockHour(A.trainPlan, false); }
+  s.drag = Math.max(0, Math.min(1, s.drag));
+  return s;
+}
+
+/* "7:45 AM" or "8:00 AM · 60 min" → 7.75 / 8; anything else → null */
+function startHourOf(time) {
+  const m = String(time).match(/^(\d{1,2}):(\d{2}) (AM|PM)/);
+  if (!m) return null;
+  let h = parseInt(m[1], 10) % 12; if (m[3] === 'PM') h += 12;
+  return h + parseInt(m[2], 10) / 60;
+}
+
+function addProfileTasks(t, sig, A, phase) {
+  if (phase === 'day') {
+    if (sig.trainDay) {
+      const train = { time: sig.trainHour != null ? fmtHour(sig.trainHour) : 'Late afternoon', title: 'Training: ' + asTaskPhrase(A.trainPlan.replace(/^\s*(yes|yeah|yep|yup|sure)\b[\s,.!-]*/i, ''), 'your session'), why: 'You said tomorrow is a training day. On the plan it is a commitment, not a maybe.', weight: 10, tag: 'body' };
+      // an early session sits right after the opening move, so the list still reads in time order
+      const at = sig.trainHour == null ? -1 : t.findIndex(x => { const h = startHourOf(x.time); return h != null && h > sig.trainHour; });
+      if (at >= 0) t.splice(at, 0, train); else t.push(train);
+    }
+    if (answered(A, 'practiceSlot')) t.push({ time: 'Anytime', title: 'Practice: ' + asTaskPhrase(A.practiceSlot, 'your daily reps'), why: 'Small daily reps beat big ones. Tie it to something you already do.', weight: 6, tag: 'practice' });
+    if (answered(A, 'readSlot')) t.push({ time: 'Evening · 20 min', title: 'Read 20 minutes: ' + asTaskPhrase(A.readSlot, 'your current book'), why: 'Cheap, real, and it replaces a screen.', weight: 6, tag: 'rest' });
+    if (answered(A, 'puzzleCap')) t.push({ time: 'After the keystone', title: 'Quick games only after the keystone block', why: `You're on ${joinAnd((sig.profile.sites.puzzles || []).slice(0, 2)) || 'quick-game sites'}, where one game can turn into ten. Earn it first.`, weight: 6, tag: 'defense' });
+    const ks = t.find(x => x.tag === 'keystone');
+    if (ks && answered(A, 'musicFocus')) ks.why += ' Soundtrack: ' + clip(A.musicFocus, 40).replace(/[.!?…]+$/, '') + '.';
+    if (ks && sig.profile.cats.some(c => c === 'dev' || c === 'gamedev')) ks.why += ' Push it before you stop, so it exists outside your head.';
+  } else if (answered(A, 'gameCutoff')) {
+    const has = sig.cutoffHour != null;
+    const what = sig.profile.cats.includes('games') ? 'Games' : 'Streams';
+    t.push({ time: has ? fmtHour(sig.cutoffHour) : 'Evening', title: has ? `${what} off, fully shut, not paused` : `Pick a ${what.toLowerCase()}-off time before dinner, and keep it`, why: has ? 'Your own stop time. Deciding it now beats negotiating with yourself later.' : 'Pick the time now. Deciding late at night is too late.', weight: 10, tag: 'defense' });
+  }
+}
+
+
+/* ============================================================
+   THE WITCH: personality reading, one-tap guesses, rewards.
+   Invariants: never touches S.answers or any field the score reads;
+   with no taps, questions / sig / score / tasks equal the pre-witch build.
+   ============================================================ */
+
+const TKEY = 'bestday.v1.traits';
+const TRAIT_AXES = {
+  thief:      { poles: ['feeds', 'games', 'video', 'phone', 'people', 'head'], persist: true },
+  chronotype: { poles: ['lark', 'owl'], persist: true, binary: true },
+  momentum:   { poles: ['starter', 'finisher'], persist: true, binary: true },
+  structure:  { poles: ['planner', 'improviser'], persist: true, binary: true },
+  driver:     { poles: ['relief', 'pride', 'calm', 'progress'], persist: true },
+  energy:     { poles: ['full', 'low'], persist: false, binary: true },
+};
+const AXIS_ORDER = ['thief', 'chronotype', 'momentum', 'structure', 'driver', 'energy'];
+const GUESS_MIN = 0.30, CARD_MIN = 0.45, PRIOR_CAP = 0.2;
+const REFINE = { owl: ['late', 'dark', 'hour'], lark: ['wake', 'late', 'hour'], planner: ['tight', 'anchors'], improviser: ['oneblock', 'free'], starter: ['middle', 'end'], finisher: ['step', 'ready'], low: ['morning', 'afternoon'], full: ['push', 'steady'] };
+
+const THIEF_RX = {
+  phone:  /\b(phone|notifications?|texts?|texting|whatsapp|messages|telegram)\b/,
+  feeds:  /\b(instagram|insta|ig|tiktok|social media|socials|scroll(ing)?|doomscroll\w*|reddit|twitter|snapchat|feeds?|facebook|threads)\b/,
+  games:  /\b(games?|gaming|valorant|steam|fortnite|minecraft|playstation|ps5|xbox|cs2|dota|roblox)\b/,
+  video:  /\b(youtube|netflix|tv|series|shows?|binge\w*|twitch|streams?|streaming|anime|movies?|episodes?)\b/,
+  people: /\b(family|friends?|kids|children|roommates?|partner|girlfriend|boyfriend|wife|husband|people|calls|meetings?|boss|colleagues?|coworkers?|mom|dad|mum|parents?)\b/,
+  head:   /\b(overthink\w*|procrastinat\w*|my (own )?head|my brain|my mind|perfectionis\w*|indecisi\w*|can'?t decide|motivation|lazy|daydream\w*)\b/,
+};
+const THIEF_NAMES = { instagram: 'Instagram', insta: 'Instagram', ig: 'Instagram', tiktok: 'TikTok', reddit: 'Reddit', twitter: 'X', snapchat: 'Snapchat', facebook: 'Facebook', threads: 'Threads', youtube: 'YouTube', netflix: 'Netflix', twitch: 'Twitch', anime: 'Anime', valorant: 'Valorant', steam: 'Steam', fortnite: 'Fortnite', minecraft: 'Minecraft', roblox: 'Roblox', dota: 'Dota', cs2: 'CS2', xbox: 'Xbox', playstation: 'PlayStation', ps5: 'PlayStation' };
+const DRIVER_RX = {
+  relief:   /\b(relie(f|ved)|weight off|off my (chest|plate|back)|finally|lighter|unburden\w*|not behind|caught up|less guilty|guilt[- ]free)\b/,
+  pride:    /\b(proud|accomplish\w*|achiev\w*|impressive|capable|nailed it|won|winning|worthy)\b/,
+  calm:     /\b(calm|peace(ful)?|relaxed|chill|at ease|quiet|balanced|content|not stressed|no stress|unhurried|grounded)\b/,
+  progress: /\b(ahead|progress|moved forward|forward|closer|momentum|productive|on track|got somewhere|getting somewhere|ticked off|checked off)\b/,
+};
+const WAKE_GUARD = /\b\d{1,2}([:.]\d{2})?\s*(am|pm)\b|\b\d{1,2}[:.]\d{2}\b|\b(up|wake|woke|alarm)\b[^.]{0,15}\b\d{1,2}\b/;
+const CLOCK_RX = /\b\d{1,2}([:.]\d{2})?\s*(am|pm)\b|\b\d{1,2}[:.]\d{2}\b/;
+const ENERGY_LOW_RX = /\b(tired|exhausted|drained|no sleep|barely slept|bad sleep|slept (badly|bad|terribly|awful)|rough night|restless|groggy|sleepy|wiped|knackered|shattered|woke up (twice|a lot|several times)|up all night)\b/g;
+const ENERGY_FULL_RX = /\b(rested|refreshed|energi[sz]ed|slept (well|great)|good sleep|deep sleep|well rested|fresh)\b/g;
+
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const reducedMotion = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const countRx = (t, rx) => (String(t).match(rx) || []).length;
+
+/* ---------- 1. reading ---------- */
+function readPersonality(A, sig, profile) {
+  A = A || {};
+  const out = {};
+  const n = k => norm(A[k] || '');
+  const has = id => !!(profile && hasCat(profile, id));
+  const vals = Object.values(A).map(v => norm(v || ''));
+  const all = vals.join(' \n ');
+  const axis = (name, P, Q) => {
+    const poles = TRAIT_AXES[name].poles;
+    const qs = poles.reduce((s, p) => s + (Q[p] || 0), 0);
+    const qf = qs > PRIOR_CAP ? PRIOR_CAP / qs : 1;
+    const tot = {};
+    poles.forEach(p => { tot[p] = (P[p] || 0) + (Q[p] || 0) * qf; });
+    const sorted = poles.slice().sort((a, b) => tot[b] - tot[a] || poles.indexOf(a) - poles.indexOf(b));
+    const top = sorted[0], sec = sorted[1];
+    if (!(tot[top] > 0) || Math.abs(tot[top] - tot[sec]) < 1e-9) return;
+    let conf = clamp(tot[top] - 0.6 * tot[sec], 0, 0.9);
+    if (!((P[top] || 0) > 0)) conf = Math.min(conf, 0.2);
+    out[name] = { value: top, conf, scores: tot };
+  };
+
+  /* chronotype */
+  {
+    const P = {}, Q = {};
+    const pt = n('peakTime');
+    if (pt && !isDenial(pt)) {
+      const sharp = pt.split(/\b(crash\w*|fall\w*|fade\w*|dips?|slump\w*|cliff|dead|dies?)\b/)[0];
+      if (/\b(morning|early|am|sunrise|dawn|before (noon|lunch))\b/.test(sharp)) P.lark = (P.lark || 0) + 0.5;
+      else if (/\b(night|late|midnight|evening|after dinner)\b/.test(sharp)) P.owl = (P.owl || 0) + 0.5;
+      else if (/\bafternoon\b/.test(sharp)) P.owl = (P.owl || 0) + 0.15;
+    }
+    const wk = n('wake');
+    if (WAKE_GUARD.test(wk)) {
+      const h = extractWakeTime(wk);
+      if (h != null) {
+        if (h <= 6) P.lark = (P.lark || 0) + 0.3; else if (h === 7) P.lark = (P.lark || 0) + 0.1;
+        else if (h === 9) P.owl = (P.owl || 0) + 0.15; else if (h >= 10) P.owl = (P.owl || 0) + 0.35;
+      }
+    }
+    if (answered(A, 'gameCutoff')) {
+      const h = cutoffHourOf(A.gameCutoff);
+      if (h != null) { if (h >= 24) P.owl = (P.owl || 0) + 0.25; else if (h >= 17 && h <= 22) P.lark = (P.lark || 0) + 0.1; }
+    }
+    if (/\b(night owl|late nights?|up late|stay(ing)? up|all[- ]nighter|nocturnal|after midnight|[123] ?am)\b/.test(all)) P.owl = (P.owl || 0) + 0.3;
+    if (/\b(early bird|morning person|up early|first thing|before work|sunrise|[56] ?am)\b/.test(all)) P.lark = (P.lark || 0) + 0.3;
+    if (answered(A, 'trainPlan')) { const h = extractClockHour(A.trainPlan, false); if (h != null && h < 9) P.lark = (P.lark || 0) + 0.15; }
+    if (has('games') || has('video')) Q.owl = 0.1;
+    axis('chronotype', P, Q);
+  }
+
+  /* structure */
+  {
+    const P = { planner: 0, improviser: 0 }, Q = {};
+    const st = n('styleStructure');
+    if (/\b(tight|scheduled?|structured?|strict|routine|mapped|every hour)\b/.test(st)) P.planner += 0.6;
+    if (/\b(loose|flexib\w*|freedom|free|wing it|improvis\w*|spontaneous|my own|myself)\b/.test(st)) P.improviser += 0.6;
+    P.planner += 0.15 * Math.min(3, countRx(all, /\b(schedule|routine|plan|planned|planning|list|checklist|to-?do|calendar|system|timetable|structure)\b/g));
+    P.improviser += 0.2 * Math.min(3, countRx(all, /\b(flexible|loose|spontaneous|wing it|improvise|go with the flow|no plan|see how i feel)\b/g));
+    if (vals.filter(v => CLOCK_RX.test(v)).length >= 3) P.planner += 0.2;
+    if (has('learning')) Q.planner = 0.1;
+    if (has('art') || (has('music') && profile.musicMaker)) Q.improviser = 0.1;
+    axis('structure', P, Q);
+  }
+
+  /* momentum */
+  {
+    const P = { starter: 0, finisher: 0 }, Q = {};
+    const ks = n('keystone');
+    if (/\b(finish\w*|complete|wrap up|polish|ship|submit|final|last (part|bit|chapter|section))\b/.test(ks)) P.starter += 0.3;
+    if (/\b(start\w*|begin|kick off|set up|first (draft|step|page))\b/.test(ks)) P.finisher += 0.3;
+    for (const k of ['avoiding', 'smallest']) {
+      const t = n(k); if (!t) continue;
+      if (/\b(half[- ]?(done|finished|way)|almost (done|finished)|unfinished|[89]0 ?%|the rest of|finish\w*)\b/.test(t)) P.starter += 0.35;
+      if (/\b(haven'?t (even )?(started|begun|opened)|start\w*|begin|open(ing)? it|get(ting)? started|first step)\b/.test(t)) P.finisher += 0.35;
+    }
+    const kr = n('keystoneResult');
+    if (/\b(half\w*|partly|part of|most of|almost|started)\b/.test(kr)) P.starter += 0.4;
+    if (/\b(untouched|didn'?t (start|touch|open|begin)|never (started|got to)|not at all|nothing)\b/.test(kr)) P.finisher += 0.4;
+    if (/\b(didn'?t (touch|start|do)|not yet|never)\b/.test(n('avoidanceResult'))) P.finisher += 0.25;
+    if (has('dev') || has('gamedev')) Q.starter = 0.1;
+    axis('momentum', P, Q);
+  }
+
+  /* energy: today only; deliberately not sig.energy */
+  {
+    const P = { full: 0, low: 0 };
+    const sh = sig ? sig.sleepH : null;
+    if (sh != null) {
+      if (sh <= 5) P.low += 0.5; else if (sh >= 5.5 && sh <= 6.5) P.low += 0.2;
+      else if (sh >= 7 && sh <= 9) P.full += 0.35;
+    }
+    P.low += 0.3 * Math.min(2, countRx(all, ENERGY_LOW_RX));
+    P.full += 0.3 * Math.min(2, countRx(all, ENERGY_FULL_RX));
+    axis('energy', P, {});
+  }
+
+  /* thief */
+  {
+    const P = {}, Q = {};
+    const W = { obstacles: 0.4, breaker: 0.6, obstacleResult: 0.15, breakPoint: 0.15, avoiding: 0.15, dreading: 0.15, fixed: 0.15 };
+    for (const [k, w] of Object.entries(W)) {
+      const t = n(k); if (!t) continue;
+      if (k === 'obstacles' && (isDenial(t) || /\b(nothing|not really)\b/.test(t))) continue;
+      for (const p of TRAIT_AXES.thief.poles) if (THIEF_RX[p].test(t)) P[p] = (P[p] || 0) + w;
+    }
+    const risk = profile ? topRisk(profile) : null;
+    if (risk) Q[{ games: 'games', video: 'video', social: 'feeds' }[risk]] = 0.15;
+    axis('thief', P, Q);
+  }
+
+  /* driver */
+  {
+    const P = {};
+    for (const [k, w] of [['feeling', 0.45], ['goodDay', 0.2], ['wild', 0.1]]) {
+      const t = n(k); if (!t) continue;
+      for (const p of TRAIT_AXES.driver.poles) if (DRIVER_RX[p].test(t)) P[p] = (P[p] || 0) + w;
+    }
+    axis('driver', P, {});
+  }
+  return out;
+}
+
+function thiefPoleOf(word) { return TRAIT_AXES.thief.poles.find(p => THIEF_RX[p].test(word)) || null; }
+function thiefName(pole, A, profile) {
+  if (!['feeds', 'games', 'video'].includes(pole)) return null;
+  const find = t => {
+    t = norm(t || ''); let best = null, bi = 1e9;
+    for (const w of Object.keys(THIEF_NAMES)) {
+      const m = t.match(new RegExp('\\b' + w + '\\b'));
+      if (m && m.index < bi && thiefPoleOf(w) === pole) { bi = m.index; best = THIEF_NAMES[w]; }
+    }
+    return best;
+  };
+  A = A || {};
+  const cat = { feeds: 'social', games: 'games', video: 'video' }[pole];
+  return find(A.obstacles) || ['breaker', 'obstacleResult', 'breakPoint', 'avoiding', 'dreading'].map(k => find(A[k])).find(Boolean)
+    || (profile && hasCat(profile, cat) ? riskSite(profile, cat) : null);
+}
+const THIEF_GENERIC = { phone: 'your phone', feeds: 'the feeds', games: 'games', video: 'the screen', people: 'other people', head: 'your own head' };
+
+function peakExplicit(A) {
+  return answered(A || {}, 'peakTime') && /morning|early|am\b|sunrise|dawn|night|late|midnight|evening|after dinner|afternoon|lunch|midday|noon/.test(norm(A.peakTime));
+}
+
+/* ---------- 2. copy ---------- */
+const NAMEOR = (n, d) => n || d;
+const GUESS = {
+  owl: () => "I see a lamp still burning long after everyone logs off. You're a night owl. Your best thinking starts late.",
+  lark: () => "I see you up before the world gets loud. You're an early riser. Your sharpest hours are gone by lunch.",
+  planner: () => "Your cards are laid out in neat rows. You're a planner. A day with a shape beats a day full of options.",
+  improviser: () => "Your cards refuse to stay in rows. You're an improviser. Tight schedules make you push back.",
+  starter: () => "I see a shelf of things begun with real fire. You're a starter. It's the last stretch that slips away.",
+  finisher: () => "I see you standing at a door a long time. Starting is your hardest minute. Once you're through, you finish.",
+  low: () => 'Your tank looks lower today. Tomorrow wants a soft start, not a sprint.',
+  full: () => 'There\'s fuel in you for tomorrow. The cards say spend it early, on the hard thing.',
+  phone: () => 'Your phone gets there first. It lights up, and the hour is gone before you notice.',
+  feeds: n => `${NAMEOR(n, 'The feed')} is the thief. The scroll starts small and takes the hour.`,
+  games: n => `${NAMEOR(n, 'Gaming')} is the thief. "One more match" is where your evenings go.`,
+  video: n => `${NAMEOR(n, 'Watching')} is the thief. "One episode" turns into the whole evening.`,
+  people: () => "Other people are the thief. Your time leaks out through everyone else's requests.",
+  head: () => 'Nothing outside steals your time. Your own head talks you out of starting.',
+  relief: () => "At the end of tomorrow you want a weight off your shoulders, not a medal. Relief is what you're after.",
+  pride: () => 'You want to look back at tomorrow and be proud of it. Pride is your fuel.',
+  calm: () => "You don't want a bigger day. You want a quieter one. Calm is what you're after.",
+  progress: () => 'You want to feel the needle move and get ahead, not just keep up. Progress is your fuel.',
+};
+const SPOT = {
+  owl: 'Of course. The owl never lies to the witch.', lark: 'Of course. Early light, sharp mind.',
+  planner: "Naturally. I'll keep your plan in order.", improviser: "Naturally. I'll leave you room to move.",
+  starter: "Knew it. We'll guard the finish line.", finisher: "Knew it. We'll make the first step tiny.",
+  low: 'Then we start soft. No shame in it.', full: 'Then we spend it well.',
+  phone: 'I knew it. Phone goes in another room.', feeds: "I knew it. We'll put a door in front of the feed.",
+  games: "I knew it. We'll fence the games.", video: "I knew it. We'll close that tab.",
+  people: "I knew it. We'll claim your block before they do.", head: "I knew it. We'll empty your head onto paper first.",
+  relief: "Then we'll aim for the exhale.", pride: "Then we'll give you something to be proud of.",
+  calm: "Then we'll keep tomorrow quiet.", progress: "Then we'll make the progress visible.",
+};
+const FLIP = {
+  lark: "you're an early riser, and your sharp hours come first.", owl: "you're a night owl who warms up as the day winds down.",
+  planner: 'you work best when the day has a shape.', improviser: 'you work best with room to move.',
+  starter: "you start easily. It's finishing that slips.", finisher: "starting is the hard part; finishing isn't.",
+  full: "there's more fuel in you than your answers let on.", low: "you're running lower than you look. Soft start it is.",
+};
+const LABEL = { phone: 'My phone', feeds: 'The feeds', games: 'Games', video: 'Watching', people: 'Other people', head: 'My own head', relief: 'Relief', pride: 'Pride', calm: 'Calm', progress: 'Progress' };
+const NEAR = { phone: 'feeds', feeds: 'phone', games: 'video', video: 'feeds', people: 'phone', head: 'phone' };
+const NEARD = { relief: 'calm', calm: 'relief', pride: 'progress', progress: 'pride' };
+const CLOSE = {
+  owl: { p: 'Owl-ish. So which hour is really yours?', o: [['Late afternoon', 'late'], ['After dark', 'dark']], input: 'or type an hour, e.g. 9pm' },
+  lark: { p: 'Early-ish. How early?', o: [['Right after I wake', 'wake'], ['Late morning', 'late']], input: 'or type an hour, e.g. 8am' },
+  planner: { p: 'A plan, yes. How tight?', o: [['Every hour mapped', 'tight'], ['A few fixed anchors', 'anchors']] },
+  improviser: { p: 'Loose, but how loose?', o: [['One fixed block, rest open', 'oneblock'], ['No fixed times at all', 'free']] },
+  starter: { p: 'Where does it slip?', o: [['Somewhere in the middle', 'middle'], ['The last 10%', 'end']] },
+  finisher: { p: 'What makes starting hard?', o: [['Not knowing the first step', 'step'], ['Waiting to feel ready', 'ready']] },
+  low: { p: 'Low, but when does it bite?', o: [['Mornings are slow', 'morning'], ['I fade after lunch', 'afternoon']] },
+  full: { p: 'Fuel, but what kind?', o: [['One big push', 'push'], ['Steady all day', 'steady']] },
+};
+const SHORT = { owl: 'a night owl', lark: 'an early riser', planner: 'a planner', improviser: 'an improviser', starter: 'a quick starter', finisher: 'a strong finisher' };
+function shortLabel(ax, t) {
+  if (ax === 'driver') return 'chasing ' + t.v;
+  if (ax === 'thief') return 'haunted by ' + (t.n || THIEF_GENERIC[t.v]);
+  return SHORT[t.v] || null;
+}
+const CARD = {
+  owl: { d: 'Night owl: your sharpest hours come late.', late: 'Owl-ish: late afternoon is your hour.', dark: 'Night owl: after dark is your hour.' },
+  lark: { d: 'Early riser: your sharpest hours come first.', wake: 'Early riser: sharpest right after you wake.', late: 'Late-morning mind: sharpest before lunch.' },
+  planner: { d: 'Planner: a day with a shape suits you.', tight: 'Planner: every hour mapped.', anchors: 'Planner: a few fixed anchors, the rest yours.' },
+  improviser: { d: 'Improviser: you need room to move.', oneblock: 'Improviser: one fixed block, the rest open.', free: 'Free spirit: no fixed times.' },
+  starter: { d: 'Starter: the finish line is your edge.', middle: 'Starter: the middle is where you drift.', end: 'Starter: the last 10% is the test.' },
+  finisher: { d: 'Finisher: the first step is the hard one.', step: "Finisher: name the first step and you're off.", ready: 'Finisher: start before you feel ready.' },
+  low: { d: "Tank's low today: soft start.", afternoon: 'Fades after lunch: hard thing first.' },
+  full: { d: 'Fuel in the tank: spend it early.', push: 'Fuel for one big push.', steady: 'Steady fuel all day.' },
+  relief: { d: "You're after relief: a weight off." }, pride: { d: "You're after pride: something to point at." },
+  calm: { d: "You're after calm: a quieter day." }, progress: { d: "You're after progress: the needle moving." },
+};
+function cardLine(ax, t) {
+  if (ax === 'thief') return t.v === 'people' ? "Thief: other people's requests." : t.v === 'head' ? 'Thief: your own head, not your phone.' : `Thief: ${t.n || THIEF_GENERIC[t.v]}.`;
+  const c = CARD[t.v] || {};
+  if (t.r === 'hour' && t.h != null) return `Your hour is ${fmtHour(t.h)}.`;
+  return c[t.r] || c.d || '';
+}
+const MOMENTUM_NOTE = {
+  starter: 'Decide what "done" looks like before you begin. Finishing is where your days slip.',
+  'starter.middle': 'Set a check at the halfway point. The middle is where you drift.',
+  'starter.end': "Stop only when it's shipped, not at 90%.",
+  finisher: "Open it and do two minutes. Starting is your hard part. You finish once you're moving.",
+  'finisher.step': 'Write the first step on paper before the block starts.',
+  'finisher.ready': 'Start before you feel ready. The feeling arrives about five minutes in.',
+};
+const DRIVER_NOTE = {
+  relief: 'Cross off one thing you were carrying. Relief is the point.',
+  pride: "Name one thing you're proud of before you stop.",
+  calm: 'Stop on time. Calm is the point, not one more task.',
+  progress: 'Write down how far it moved. Progress you can see is the point.',
+};
+const POOL = [
+  ['Noted. A little more detail and my cards get sharper.', "The cards are faint on that one. That's fine, keep going.", "Short and sweet. I'll read between the lines.", 'Hm. A time or a name would light this one up.', 'I can work with that.', "A whisper of an answer. I'm listening anyway."],
+  ['Good. I can see the outline.', 'That helps. The picture is forming.', 'Mm. A clearer card.', "I'm getting a feel for you.", 'Good. One more detail and it would glow.', "Useful. I'm keeping that."],
+  ["Now that's a card I can read.", 'Clear as candlelight.', 'Specific. The cards like specific.', 'Oh, that tells me a lot.', 'Yes. That one goes straight into your plan.', 'Good detail. I see you better now.'],
+  ["Ooh. That's the kind of answer that makes a plan work.", 'Vivid. I could almost see it.', "Now you're speaking my language.", "That's a whole chapter of you. Thank you.", 'The crystal just got brighter.', "That's exactly the detail I needed."],
+];
+const COMBO_LINE = { 3: 'Three clear answers in a row. The cards are glowing.', 5: 'Five in a row. I barely need to guess.', 7: 'Still glowing. This is a sharp reading.' };
+const MILESTONE_LINE = { half: "Halfway. I already know more than you'd think.", last: 'Last one. Then I read the whole spread.', done: 'All in. Let me lay out the cards.' };
+const TIER_BADGE = ['', '+ noted', '+ clear', '+ detailed!'];
+
+/* ---------- state + persistence ---------- */
+function newWitchDay() {
+  return { on: true, used: 0, mid: 0, fired: {}, asked: {}, pending: null, today: {}, notes: {}, tiers: [], best: {}, rot: [0, 0, 0, 0], ms: {}, counted: false, log: [] };
+}
+function saveTraits() {
+  const t = {};
+  for (const [ax, r] of Object.entries(S.traits.t)) if (TRAIT_AXES[ax] && TRAIT_AXES[ax].persist) t[ax] = r;
+  storeSet(TKEY, JSON.stringify({ v: 1, seen: S.traits.seen, t }));
+}
+function validTrait(ax, r) {
+  const A = TRAIT_AXES[ax];
+  if (!A || !A.persist || !r || typeof r !== 'object') return false;
+  if (!['confirmed', 'corrected', 'close', 'neutral'].includes(r.s)) return false;
+  if (r.s === 'neutral' ? r.v !== null : !A.poles.includes(r.v)) return false;
+  if (r.r != null && !((REFINE[r.v] || []).includes(r.r))) return false;
+  if (r.r === 'hour' ? !(typeof r.h === 'number' && r.h >= 5 && r.h <= 24) : r.h != null) return false;
+  const names = new Set([...Object.values(THIEF_NAMES), ...SITES.map(s => s.name)]);
+  if (r.n != null && !names.has(r.n)) return false;
+  if (!Number.isInteger(r.d) || r.d < 0) return false;
+  return true;
+}
+function loadTraits() {
+  try {
+    const raw = storeGet(TKEY);
+    if (!raw) return { seen: 0, t: {} };
+    const d = JSON.parse(raw);
+    if (!d || d.v !== 1) throw 0;
+    const t = {};
+    for (const [ax, r] of Object.entries(d.t || {})) {
+      if (!Object.prototype.hasOwnProperty.call(TRAIT_AXES, ax)) continue;
+      const rec = { v: r && r.v, s: r && r.s, r: r && r.r != null ? r.r : null, h: r && r.h != null ? r.h : null, n: r && r.n != null ? r.n : null, d: r && r.d };
+      if (validTrait(ax, rec)) t[ax] = rec;
+    }
+    const seen = Number.isInteger(d.seen) && d.seen >= 0 ? d.seen : 0;
+    for (const r of Object.values(t)) if (r.d > seen) r.d = seen;
+    return { seen, t };
+  } catch (e) { storeDel(TKEY); return { seen: 0, t: {} }; }
+}
+function clearTraits() { S.traits = { seen: 0, t: {} }; storeDel(TKEY); }
+
+/* ---------- plan effects (only tapped traits) ---------- */
+function activeTraits(T, today) {
+  const out = {};
+  for (const [ax, t] of Object.entries((T && T.t) || {})) if (t && t.v && ['confirmed', 'corrected', 'close'].includes(t.s)) out[ax] = t;
+  const e = today && today.energy;
+  if (e && e.v && e.s !== 'neutral') out.energy = e;
+  return out;
+}
+function applyTraits(sig, T, A, profile, today) {
+  const act = activeTraits(T, today === undefined ? (S.witch && S.witch.today) : today);
+  if (!Object.keys(act).length) return sig;
+  const s = Object.assign({}, sig);
+  const notes = {};
+  const c = act.chronotype;
+  if (c && !peakExplicit(A)) {
+    let h;
+    if (c.r === 'hour' && c.h != null) h = c.h;
+    else if (c.v === 'owl') h = c.r === 'late' ? 16 : 19;
+    else h = c.r === 'late' ? 10 : Math.max(s.wakeHour + 1, 8);
+    s.peakHour = clamp(h, s.wakeHour + 1, 20);
+  }
+  if (act.structure) s.wantsStructure = act.structure.v === 'planner';
+  const m = act.momentum;
+  if (m) notes.keystone = MOMENTUM_NOTE[m.v + '.' + m.r] || MOMENTUM_NOTE[m.v];
+  const e = act.energy;
+  if (e && e.v === 'low') {
+    if (e.r !== 'afternoon') s.softStart = true;
+    else notes.keystone = (notes.keystone ? notes.keystone + ' ' : '') + 'Front-load it: your tank drains after lunch.';
+  }
+  const t = act.thief;
+  if (t) { s.witchThief = t.v; s.thiefName = t.n || thiefName(t.v, A, profile); }
+  if (act.driver) notes.close = DRIVER_NOTE[act.driver.v];
+  if (Object.keys(notes).length) s.traitNotes = notes;
+  return s;
+}
+function thiefTask(sig, peak) {
+  const n = sig.thiefName;
+  const T = {
+    phone: [peak - 0.25, 'Phone in another room before the deep block', 'You confirmed it: your phone gets there first. Distance beats willpower.'],
+    feeds: [peak - 0.25, `Log out of ${n || 'the feeds'} before the deep block`, 'You confirmed it: the feed is the thief. Logged out is a door; logged in is a slide.'],
+    games: [peak - 0.25, `Put ${n || 'games'} out of reach before the deep block`, 'You confirmed it: "one more match" is where the hours go. Distance beats willpower.'],
+    video: [peak - 0.25, `Close ${n || 'every streaming tab'} before the deep block`, 'You confirmed it: "one episode" takes the evening. Closed beats paused.'],
+    people: [peak - 0.5, 'Tell someone you need one protected block and say the exact time out loud', 'You confirmed it: people reach your time before you do. Claim the block before they ask.'],
+    head: [peak - 0.25, 'Two-minute brain dump before the deep block, then start', 'You confirmed it: the thief is your own head, not your phone. Paper holds the noise so you can start.'],
+  }[sig.witchThief];
+  return { time: fmtHour(T[0]), title: T[1], why: T[2], weight: 12, tag: 'defense' };
+}
+
+/* ---------- 4. reward tier ---------- */
+function answerTier(key, text) {
+  const t = norm(text || '');
+  const w = t ? t.split(' ').filter(Boolean).length : 0;
+  const s = specificity(text);
+  let bonus = 0;
+  if (key === 'wake') {
+    if (WAKE_GUARD.test(t)) bonus += 0.25;
+    if (extractSleepHours(t) != null || countRx(t, ENERGY_LOW_RX) || countRx(t, ENERGY_FULL_RX)) bonus += 0.25;
+  } else if (key === 'freeHours' || key === 'sleepTypical') {
+    if ((key === 'freeHours' ? extractFreeHours(t) : extractSleepHours(t)) != null) bonus += 0.45;
+  } else if (key === 'peakTime') {
+    if (/morning|afternoon|evening|night|noon|lunch|\d/.test(t)) bonus += 0.3;
+    if (/crash|fall|fade|dip|slump|dead|after/.test(t)) bonus += 0.15;
+  } else if (['obstacles', 'breaker', 'obstacleResult'].includes(key)) {
+    if (TRAIT_AXES.thief.poles.some(p => THIEF_RX[p].test(t))) bonus += 0.35;
+    if (/\d|morning|night|after|before|when/.test(t)) bonus += 0.1;
+  } else if (['keystone', 'smallest', 'avoiding', 'keystoneResult', 'avoidanceResult'].includes(key)) {
+    if (countHits(t, CONCRETE_VERBS) > 0) bonus += 0.2;
+    if (w >= 4) bonus += 0.1;
+  } else if (key === 'feeling') {
+    if (TRAIT_AXES.driver.poles.some(p => DRIVER_RX[p].test(t))) bonus += 0.3;
+    if (/\b(because|so|since|why)\b/.test(t)) bonus += 0.15;
+  } else if (['gameCutoff', 'trainPlan', 'practiceSlot', 'readSlot', 'puzzleCap'].includes(key)) {
+    if (extractClockHour(t, false) != null || isDenial(t)) bonus += 0.35;
+  } else if (key === 'dreading') {
+    if (isDenial(t)) bonus += 0.3;
+  }
+  let d = clamp(s + bonus + (w >= 12 ? 0.1 : 0), 0, 1);
+  if (w < 3 && bonus === 0) d = Math.min(d, 0.1);
+  return d < 0.2 ? 0 : d < 0.4 ? 1 : d < 0.65 ? 2 : 3;
+}
+
+/* ---------- events ---------- */
+function witchEmit(e) {
+  const L = S.witch.log; L.push(e); if (L.length > 50) L.shift();
+  try { witchRender(e); } catch (err) { /* visuals never break the flow */ }
+}
+
+function witchAnswer(idx, key, text) {
+  const W = S.witch;
+  const tier = answerTier(key, text);
+  const total = S.questions.length;
+  W.tiers[idx] = tier;
+  let combo = 0;
+  for (let j = idx; j >= 0 && W.tiers[j] >= 2; j--) combo++;
+  const first = !(key in W.best);
+  const upgrade = !first && tier > W.best[key];
+  if (!first && !upgrade) return;
+  W.best[key] = Math.max(first ? -1 : W.best[key], tier);
+  const comboMoment = !upgrade && (combo === 3 || combo === 5 || (combo >= 7 && combo % 2 === 1));
+  let milestone = null;
+  if (!upgrade && !S.extraAsked) {
+    if (idx === total - 1 && !W.ms.done) { milestone = 'done'; W.ms.done = 1; }
+    else if (idx + 1 === total - 1 && !W.ms.last) { milestone = 'last'; W.ms.last = 1; }
+    else if (idx + 1 === Math.ceil(total / 2) && !W.ms.half) { milestone = 'half'; W.ms.half = 1; }
+  }
+  const intensity = tier === 0 ? 0 : Math.min(3, tier + (comboMoment ? 1 : 0));
+  let state = tier >= 3 ? 'surprised' : tier === 2 ? 'delighted' : 'listening';
+  if (comboMoment) state = 'delighted';
+  if (milestone === 'done') state = 'thinking';
+  let line = null;
+  if (W.on) {
+    if (milestone) line = MILESTONE_LINE[milestone];
+    else if (comboMoment) line = COMBO_LINE[combo >= 7 ? 7 : combo];
+    else line = POOL[tier][(S.day * 7 + W.rot[tier]++) % 6];
+  }
+  witchEmit({ type: 'answer', key, idx, tier, combo, comboMoment, milestone, intensity, state, line, upgrade, reduced: reducedMotion() });
+}
+
+/* ---------- guesses ---------- */
+function storedOf(ax) { return ax === 'energy' ? S.witch.today.energy : S.traits.t[ax]; }
+function isReturning() { return S.day > 1 || Object.keys(S.traits.t).length > 0; }
+
+function pickGuess(cp) {
+  const W = S.witch;
+  const prev = S.history[S.history.length - 1];
+  const rdAll = cp === 'open' && prev
+    ? readPersonality(prev.answers, prev.sig, S.profile)
+    : readPersonality(S.answers, extractSignals(S.answers, S.history), S.profile);
+  let best = null;
+  for (const ax of AXIS_ORDER) {
+    if (W.asked[ax]) continue;
+    if (cp === 'open' && ax === 'energy') continue; // yesterday's tank says nothing about today
+    const st = storedOf(ax), rd = rdAll[ax];
+    let c = null;
+    if (st && st.s !== 'neutral') {
+      // recheck only from today's answers; yesterday's are what the person already corrected
+      if (cp !== 'open' && rd && rd.value !== st.v && rd.conf >= 0.5 && st.d < S.traits.seen + (S.witch.counted ? 0 : 1)) c = { kind: 'recheck', value: rd.value, pri: 2 + rd.conf };
+      else if (cp === 'open') c = { kind: 'remind', value: st.v, pri: ({ close: 1.6, corrected: 1.4 }[st.s] || 1.2) - 0.001 * (st.d || 0) };
+    } else if (st && st.s === 'neutral' && st.d === S.traits.seen) {
+      c = null;
+    } else if (rd && rd.conf >= GUESS_MIN) {
+      const impact = ax === 'thief' || (ax === 'chronotype' && (!peakExplicit(S.answers) || S.day > 1)) || (ax === 'energy' && rd.value === 'low');
+      c = { kind: 'read', value: rd.value, pri: rd.conf + (impact ? 0.1 : 0) };
+    }
+    if (c && (!best || c.pri > best.pri + 1e-9)) best = Object.assign({ axis: ax, scores: rd ? rd.scores : null }, c);
+  }
+  return best;
+}
+
+function openerLine() {
+  const known = AXIS_ORDER.filter(ax => S.traits.t[ax] && S.traits.t[ax].v && S.traits.t[ax].s !== 'neutral')
+    .map(ax => shortLabel(ax, S.traits.t[ax])).filter(Boolean).slice(0, 3);
+  if (!known.length) return S.day > 1 ? `Day ${S.day}. Let's see what the cards say today.` : null;
+  return (S.day > 1 ? `Day ${S.day}. ` : 'Welcome back. ') + `I remember you: ${joinAnd(known)}.`;
+}
+
+function witchCheckpoint(cp) {
+  const W = S.witch;
+  if (!W.on || W.fired[cp] || W.pending) return false;
+  if (cp !== 'reveal' && cp !== 'open' && S.extraAsked) return false;
+  W.fired[cp] = true;
+  if (W.used >= 3) return false;
+  if (cp === 'reveal' ? (W.used - W.mid) >= 1 : W.mid >= 2) return false;
+  const g = pickGuess(cp);
+  if (!g) return false;
+  W.used++;
+  if (cp !== 'reveal') W.mid++;
+  W.asked[g.axis] = true; // a shown guess is never repeated the same day, even if ignored
+  W.pending = { cp, axis: g.axis, value: g.value, kind: g.kind, step: 'guess', scores: g.scores };
+  witchEmit({ type: 'guess', cp, axis: g.axis, value: g.value, kind: g.kind });
+  return true;
+}
+
+function guessText(P) {
+  const ansFor = Object.keys(S.answers).length ? S.answers : ((S.history[S.history.length - 1] || {}).answers || {});
+  const g = GUESS[P.value](P.axis === 'thief' ? thiefName(P.value, ansFor, S.profile) : null);
+  if (P.kind === 'remind') {
+    const st = storedOf(P.axis);
+    const lead = P.cp === 'open' && openerLine() ? openerLine() + ' ' : '';
+    const what = P.axis === 'thief' ? `Last time I read ${st.n || THIEF_GENERIC[st.v]} as your thief.` : `Last time I read you as ${shortLabel(P.axis, st)}.`;
+    return lead + what + ' Still true?';
+  }
+  if (P.kind === 'recheck') return 'The cards have shifted since last time. ' + g;
+  return g;
+}
+
+function lockTrait(ax, v, s, r = null, h = null) {
+  const ansFor = Object.keys(S.answers).length ? S.answers : ((S.history[S.history.length - 1] || {}).answers || {});
+  const rec = { v, s, r, h, n: ax === 'thief' && v ? thiefName(v, ansFor, S.profile) : null, d: S.traits.seen };
+  if (ax === 'energy') S.witch.today.energy = rec;
+  else { S.traits.t[ax] = rec; saveTraits(); }
+  S.witch.asked[ax] = true;
+  witchEmit({ type: 'lock', axis: ax, v, s, r });
+}
+
+function endGuess(state, line, extra) {
+  const P = S.witch.pending;
+  S.witch.pending = null;
+  witchEmit({ type: 'resolve', state, line, extra: extra || null, axis: P && P.axis });
+  if (P && P.cp === 'reveal') { rebuildPlan(); renderReading(); }
+}
+
+/* one tap: 'spot' | 'close' | 'not' */
+function guessAnswer(which) {
+  const P = S.witch.pending; if (!P || P.step !== 'guess') return;
+  const ax = P.axis, v = P.value;
+  if (which === 'spot') {
+    const st = storedOf(ax);
+    if (P.kind === 'remind' && st) lockTrait(ax, st.v, 'confirmed', st.r, st.h); else lockTrait(ax, v, 'confirmed');
+    endGuess('delighted', SPOT[v]);
+  } else if (which === 'close') {
+    P.step = ['thief', 'driver'].includes(ax) ? 'close' : 'close';
+    witchEmit({ type: 'step', step: 'close', axis: ax, value: v });
+  } else {
+    if (P.kind === 'recheck') {
+      const st = storedOf(ax);
+      lockTrait(ax, st.v, 'confirmed', st.r, st.h);
+      endGuess('delighted', "The cards were upside down. You're still " + (shortLabel(ax, st) || LABEL[st.v] || st.v) + '.');
+      return;
+    }
+    if (TRAIT_AXES[ax].binary) {
+      P.step = 'pick';
+      witchEmit({ type: 'step', step: 'pick', axis: ax, value: v, options: pickOptions(P) });
+    } else {
+      P.step = 'pick';
+      witchEmit({ type: 'step', step: 'pick', axis: ax, value: v, options: pickOptions(P) });
+    }
+  }
+}
+function closeOptions(P) {
+  if (P.axis === 'thief') return [[LABEL[P.value], P.value], [LABEL[NEAR[P.value]], NEAR[P.value]]];
+  if (P.axis === 'driver') return [[LABEL[P.value], P.value], [LABEL[NEARD[P.value]], NEARD[P.value]]];
+  return CLOSE[P.value].o;
+}
+function closePrompt(P) {
+  if (P.axis === 'thief') return { p: 'Which one gets there first?', input: 'or name the real thief' };
+  if (P.axis === 'driver') return { p: 'Which is nearer the truth?' };
+  return CLOSE[P.value];
+}
+function closePick(r) {
+  const P = S.witch.pending; if (!P || P.step !== 'close') return;
+  if (P.axis === 'thief' || P.axis === 'driver') lockTrait(P.axis, r, 'confirmed');
+  else lockTrait(P.axis, P.value, 'confirmed', r);
+  endGuess('delighted', 'There it is. The cards bend to fit.');
+}
+function closeText(text) {
+  const P = S.witch.pending; if (!P || P.step !== 'close') return;
+  const t = String(text || '').trim();
+  if (!t) { closeSkip(); return; }
+  S.witch.notes[P.axis] = t.slice(0, 140);
+  if (P.axis === 'chronotype') {
+    let h = extractClockHour(t, P.value === 'owl');
+    if (h != null && h < 5) h += 24;
+    if (h != null && h >= 5 && h <= 24) { lockTrait('chronotype', P.value, 'confirmed', 'hour', h); endGuess('delighted', 'Now I see it clearly.'); return; }
+  } else if (P.axis === 'thief') {
+    const n = norm(t);
+    const pole = TRAIT_AXES.thief.poles.find(p => THIEF_RX[p].test(n));
+    if (pole) { lockTrait('thief', pole, 'confirmed'); endGuess('delighted', 'Now I see it clearly.'); return; }
+  }
+  lockTrait(P.axis, P.value, 'close');
+  endGuess('thinking', "Noted. I'll keep it in my sleeve.");
+}
+function closeSkip() {
+  const P = S.witch.pending; if (!P || P.step !== 'close') return;
+  lockTrait(P.axis, P.value, 'close');
+  endGuess('delighted', 'Close enough for a witch.');
+}
+function pickOptions(P) {
+  if (TRAIT_AXES[P.axis].binary) return TRAIT_AXES[P.axis].poles.filter(p => p !== P.value);
+  const poles = TRAIT_AXES[P.axis].poles.filter(p => p !== P.value);
+  const sc = P.scores || {};
+  return poles.slice().sort((a, b) => (sc[b] || 0) - (sc[a] || 0) || poles.indexOf(a) - poles.indexOf(b)).slice(0, 3);
+}
+function pickPole(pole) {
+  const P = S.witch.pending; if (!P || P.step !== 'pick') return;
+  const binary = TRAIT_AXES[P.axis].binary;
+  if (!pole) {
+    lockTrait(P.axis, null, 'neutral');
+    endGuess('thinking', binary ? "Then I'll stop reading that card." : "Then none of those fit. I'll stop guessing that one.");
+    return;
+  }
+  if (binary) { lockTrait(P.axis, pole, 'corrected'); endGuess('delighted', 'The cards were upside down. Turned the right way: ' + FLIP[pole]); return; }
+  lockTrait(P.axis, pole, 'confirmed');
+  const action = SPOT[pole].replace(/^[^.]*\.\s*/, '') || SPOT[pole];
+  endGuess('delighted', 'There it is. ' + action);
+}
+const PICK_LABEL = { owl: 'A night owl', lark: 'An early riser', planner: 'A planner', improviser: 'An improviser', starter: 'A quick starter', finisher: 'A strong finisher', low: 'Running low', full: 'Plenty of fuel' };
+function dismissGuess() {
+  if (!S.witch.pending) return;
+  S.witch.pending = null;
+  witchEmit({ type: 'dismiss' });
+}
+function quietWitch() {
+  const had = !!S.witch.pending;
+  S.witch.pending = null;
+  S.witch.on = false;
+  witchEmit({ type: 'quiet', had, line: "Okay, I'll stay quiet." });
+}
+function wakeWitch() { S.witch.on = true; witchEmit({ type: 'wake', line: "I'm back. Keep answering, I'm reading." }); }
+
+function rebuildPlan() {
+  if (S.adjusted || !S.baseSig) return;
+  S.sig = applyTraits(S.baseSig, S.traits, S.answers, S.profile);
+  S.tasks = buildTasks(S.sig, S.answers);
+}
+
+/* ---------- 3. reading card ---------- */
+function readingCard() {
+  const act = activeTraits(S.traits, S.witch.today);
+  const lines = [];
+  for (const ax of AXIS_ORDER) if (act[ax]) lines.push({ axis: ax, text: cardLine(ax, act[ax]), confirmed: act[ax].s !== 'close', said: act[ax].s === 'corrected' });
+  if (lines.length < 3 && S.witch.on) {
+    const rd = readPersonality(S.answers, S.baseSig || S.sig, S.profile);
+    for (const ax of AXIS_ORDER) {
+      if (lines.length >= 3) break;
+      const st = storedOf(ax);
+      if (act[ax] || (st && st.s === 'neutral') || !rd[ax] || rd[ax].conf < CARD_MIN) continue;
+      const nm = ax === 'thief' ? thiefName(rd[ax].value, S.answers, S.profile) : null;
+      lines.push({ axis: ax, text: cardLine(ax, { v: rd[ax].value, r: null, h: null, n: nm }), confirmed: false });
+    }
+  }
+  if (!lines.length && !S.witch.on) return null;
+  if (!lines.length) return null;
+  return { lines: lines.slice(0, 3), prophecy: prophecyLine(S.score, S.tasks, act), note: 'Kept in this browser only. Reset clears it.' };
+}
+function prophecyLine(sc, tasks, act) {
+  if (!sc || !tasks) return '';
+  const ks = tasks.find(x => x.tag === 'keystone');
+  const t = ks ? String(ks.time).split(' · ')[0] : 'first';
+  let s = sc.low >= 60 ? `The cards say ${sc.low}–${sc.high}%. The day is on your side. Be at the ${t} block and it's yours.`
+    : sc.low >= 40 ? `The cards say ${sc.low}–${sc.high}%. Steady, not flashy. Guard the ${t} block and the number holds.`
+    : `The cards say ${sc.low}–${sc.high}%. A small day, on purpose. Finish the small plan and you've beaten the cards.`;
+  const first = AXIS_ORDER.find(ax => act[ax]);
+  if (first) {
+    const tr = act[first], v = tr.v;
+    let c = '';
+    if (first === 'thief') {
+      if (v === 'people') c = 'Someone will need you right when the block starts. The block is already claimed.';
+      else if (v === 'head') c = 'Your head will argue first. The paper wins.';
+      else {
+        const def = tasks.find(x => x.tag === 'defense');
+        const nm = tr.n || THIEF_GENERIC[v];
+        c = `${nm.charAt(0).toUpperCase() + nm.slice(1)} will knock around ${def ? String(def.time).split(' · ')[0] : t}. You know where it goes.`;
+      }
+    } else c = {
+      owl: 'The hard thing sits in your hour.', lark: 'The hard thing sits in your hour.',
+      starter: 'Decide the finish line before you begin.', finisher: 'The first two minutes are the whole spell.',
+      planner: 'Follow the order; the order is the spell.', improviser: "Loose blocks, one fixed thing. That's your spell.",
+      relief: 'Relief is waiting at the shutdown.', pride: "There'll be something to point at by night.",
+      calm: "Stop on time. That's the calm you asked for.", progress: 'Write down how far it moved before bed.',
+      low: 'Start soft. The day warms up.', full: 'Spend the fuel early.',
+    }[v] || '';
+    if (c) s += ' ' + c;
+  }
+  return s;
+}
+
+/* ---------- witch: visuals (render-only; reads state, never decides) ---------- */
+const WITCH_STATES = ['idle', 'listening', 'thinking', 'guessing', 'delighted', 'surprised'];
+const wsrc = s => `witch/${s}.webp`;
+
+function retrigger(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+
+function setFace(state) {
+  const f = $('wFace'); if (!f) return;
+  f.querySelectorAll('img').forEach(im => im.classList.toggle('on', im.dataset.s === state));
+  f.dataset.s = state;
+  if (!reducedMotion()) retrigger(f, 'pop');
+}
+function say(line) {
+  if (!line) return;
+  $('wLine').textContent = line;
+  $('wBub').hidden = false;
+  if (!reducedMotion()) retrigger($('wBub'), 'in');
+}
+function srSay(line) { if (line) $('wSr').textContent = line; }
+function setToggle() { $('wToggle').textContent = S.witch.on ? 'Quiet, witch' : 'Wake the witch'; }
+
+/* sparkles: answer → crystal ball. Pure decoration; skipped under reduced motion */
+function burst(fromEl, toEl, n) {
+  if (!n || reducedMotion() || !fromEl || !toEl || !Element.prototype.animate) return;
+  const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+  if (!a.width || !b.width) return;
+  const tx = b.left + b.width * 0.5, ty = b.top + b.height * 0.55;
+  const cols = ['#ffb020', '#ffd27a', '#4ade80', '#a78bfa'];
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('i');
+    p.className = 'spark' + (i % 5 === 0 ? ' star' : '');
+    const sx = a.left + 12 + Math.random() * Math.max(10, a.width - 24), sy = a.top + 10 + Math.random() * Math.max(10, a.height - 20);
+    p.style.left = sx + 'px'; p.style.top = sy + 'px';
+    p.style.setProperty('--c', cols[i % cols.length]);
+    $('fx').appendChild(p);
+    const mx = (sx + tx) / 2 + (Math.random() - 0.5) * 180, my = Math.min(sy, ty) - 40 - Math.random() * 90;
+    const an = p.animate([
+      { transform: 'translate(0,0) scale(.6)', opacity: 0 },
+      { transform: `translate(${(mx - sx) * 0.45}px,${(my - sy) * 0.6}px) scale(1.15)`, opacity: 1, offset: 0.35 },
+      { transform: `translate(${mx - sx}px,${my - sy}px) scale(1)`, opacity: 1, offset: 0.6 },
+      { transform: `translate(${tx - sx}px,${ty - sy}px) scale(.25)`, opacity: 0.15 },
+    ], { duration: 720 + Math.random() * 380, delay: i * 16, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'both' });
+    an.onfinish = () => p.remove();
+  }
+  setTimeout(() => retrigger($('wFace'), 'glow'), 650);
+}
+
+function showBadge(tier, upgrade) {
+  const b = $('tierB');
+  if (!tier) { b.classList.remove('show'); return; }
+  b.textContent = upgrade ? '+ sharper' : TIER_BADGE[tier];
+  b.dataset.t = tier;
+  retrigger(b, 'show');
+  clearTimeout(showBadge.t); showBadge.t = setTimeout(() => b.classList.remove('show'), 1600);
+}
+function showCombo(combo, moment) {
+  const c = $('combo');
+  c.hidden = combo < 2;
+  c.textContent = `combo ×${combo}`;
+  if (moment && !reducedMotion()) retrigger(c, 'flare');
+}
+
+/* ---------- guess panel ---------- */
+function oButton(label, cls, fn) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = cls; b.textContent = label; b.onclick = fn;
+  return b;
+}
+function setInert(on) { document.querySelectorAll('.wrap, .dev, .foot, #streak, #timer').forEach(el => { el.inert = on; }); }
+function openPanel() {
+  $('oracle').hidden = false;
+  document.body.classList.add('oracle-open');
+  setInert(true);
+}
+function closePanel() {
+  const was = !$('oracle').hidden;
+  $('oracle').hidden = true;
+  document.body.classList.remove('oracle-open');
+  setInert(false);
+  if (!was) return;
+  const target = $('s-q').classList.contains('on') ? $('qIn') : $('s-reveal').classList.contains('on') ? $('planBtn') : null;
+  if (target) setTimeout(() => target.focus(), 30);
+}
+
+function renderGuessPanel() {
+  const P = S.witch.pending; if (!P) return closePanel();
+  const opts = $('oOpts'); opts.textContent = '';
+  const inp = $('wIn'); inp.hidden = true; inp.value = '';
+  if (P.step === 'guess') {
+    $('oLine').textContent = guessText(P);
+    const remind = P.kind === 'remind';
+    opts.append(
+      oButton(remind ? 'Still true' : 'Spot on', 'primary', () => guessAnswer('spot')),
+      oButton(remind ? 'Partly' : 'Close', 'ghost', () => guessAnswer('close')),
+      oButton(remind ? 'Not any more' : 'Not me', 'ghost', () => guessAnswer('not')),
+      oButton('Not now', 'link', () => dismissGuess()));
+  } else if (P.step === 'close') {
+    const cp = closePrompt(P);
+    $('oLine').textContent = cp.p;
+    closeOptions(P).forEach(([label, r]) => opts.append(oButton(label, 'ghost', () => closePick(r))));
+    if (cp.input) {
+      inp.hidden = false; inp.placeholder = cp.input; inp.setAttribute('aria-label', cp.p);
+      opts.append(oButton('Use this', 'primary', () => closeText(inp.value)));
+    }
+    opts.append(oButton('Skip', 'ghost', () => closeSkip()));
+  } else if (P.step === 'pick') {
+    const binary = TRAIT_AXES[P.axis].binary;
+    $('oLine').textContent = binary ? 'The cards were upside down. Which is it, then?' : 'The cards were upside down. Which one is it, then?';
+    pickOptions(P).forEach(p => opts.append(oButton(binary ? PICK_LABEL[p] : LABEL[p], 'ghost', () => pickPole(p))));
+    opts.append(oButton(binary ? 'Neither, really' : 'None of these', 'ghost', () => pickPole(null)));
+  }
+  openPanel();
+  const first = inp.hidden ? opts.querySelector('button') : inp;
+  setTimeout(() => first && first.focus(), 90);
+}
+
+function witchRender(e) {
+  if (e.type === 'answer') {
+    setFace(e.state);
+    if (e.line) say(e.line);
+    if (e.milestone || e.comboMoment) srSay(e.line);
+    showBadge(e.tier, e.upgrade);
+    showCombo(e.combo, e.comboMoment);
+    burst($('qIn'), $('wFace'), [5, 9, 16, 26][e.intensity]);
+    $('wExtra').textContent = '';
+  } else if (e.type === 'guess') {
+    setFace('thinking');
+    $('oFace').src = wsrc('thinking');
+    renderGuessPanel();
+    const beat = reducedMotion() ? 0 : 380;
+    setTimeout(() => { if (S.witch.pending) { $('oFace').src = wsrc('guessing'); setFace('guessing'); } }, beat);
+  } else if (e.type === 'step') {
+    $('oFace').src = wsrc(e.step === 'pick' ? 'surprised' : 'thinking');
+    renderGuessPanel();
+  } else if (e.type === 'resolve') {
+    closePanel();
+    setFace(e.state || 'idle');
+    say(e.line);
+    const x = $('wExtra'); x.textContent = '';
+    srSay(e.line);
+    if ($('s-reveal').classList.contains('on')) $('rSay').textContent = e.line || '';
+  } else if (e.type === 'dismiss') {
+    closePanel();
+  } else if (e.type === 'quiet') {
+    closePanel(); setFace('idle'); say(e.line); srSay(e.line); setToggle(); $('wExtra').textContent = '';
+    if ($('s-reveal').classList.contains('on')) { renderReading(); $('rSay').textContent = e.line; }
+  } else if (e.type === 'wake') {
+    setFace('delighted'); say(e.line); setToggle();
+  }
+}
+
+/* ---------- reading card ---------- */
+function renderReading() {
+  const card = readingCard();
+  const el = $('reading');
+  if (!card) { el.hidden = true; return; }
+  el.hidden = false;
+  $('rLines').innerHTML = card.lines.map(l =>
+    `<li class="${l.confirmed ? 'ok' : 'maybe'}"><span class="rk">${l.said ? 'You said' : l.confirmed ? 'Confirmed' : 'The cards say'}</span>${esc(l.text)}</li>`).join('');
+  $('rProph').textContent = card.prophecy;
+}
+
+
+/* ============================================================
+   THE WITCH'S SONG: plays on arrival when the browser allows it,
+   otherwise one tap. Her mouth follows the music's loudness.
+   ============================================================ */
+/* @part song-env */
+/* Mouth openness for witch/song.mp3 (36.05 s): 30 values per second, one hex digit each
+   (0 = shut, f = wide open). Generated by tests/song-envelope.js; re-run it when the song changes. */
+const SONG_ENV = { fps: 30, d: '00111000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000142110000000000bccdd747d9539dffc6328beeb63217dedca88cb853168dfdcb8aa853219bba742465323489642110bea63219b742119c953115cb986427963211bde85337b95adb99532154bed85315acbb6348653479a854568dfd95317421421ceeb6323ceb6327cda6325abb853115531101cbaaa95321000037987888dc84216cbaa9879b8421148dedcbaeeb6324cbca977bec84214bbb988addb9844cccba97dfd84213adcb989eb7421199a86549a963212ca99aaaca63211beda877aba863218ba97756632110bc976547db742111444335cb97531ceb9987bdb84216dc98866ab9643274211004cb74215bccbdb8dfd7421cdca997adb74215acdcbbbdfda532cceecbaceeb6424bedccbbefecc95ceedccbdeea63227deda99dfb8421aa853113cec9889ddcbaa9ddca99aeb987644cb63213cdb9765adc842163211006dedcba799b9999dda7564adcba744cb74216defecb9dda9a89b7421100000000000000000002110bb742111211121008521103255321cedda754532100000000005311000be84211000000000000000000000000000000000000000000000000000000000000000000000000' };
+/* @end song-env */
+const SKEY = 'bestday.v1.song';
+const Song = { ctx: null, an: null, buf: null, raf: 0, tried: false };
+function songWanted() { return storeGet(SKEY) !== 'off'; }
+function songEl() { return $('song'); }
+function songUI(playing) {
+  $('singer').classList.toggle('singing', playing);
+  $('songBtn').classList.remove('nudge');
+  $('songLbl').textContent = playing ? 'Stop the song' : "Hear the witch's song";
+  $('songIc').innerHTML = playing
+    ? '<svg width="10" height="10" viewBox="0 0 10 10"><rect width="10" height="10" rx="1.5" fill="currentColor"/></svg>'
+    : '<svg width="10" height="12" viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z" fill="currentColor"/></svg>';
+  cancelAnimationFrame(Song.raf);
+  if (playing) Song.raf = requestAnimationFrame(mouthTick);
+  else mouthSet(0);
+}
+function mouthSet(o) {
+  const m = $('mOpen'); if (!m) return;
+  const ry = 0.8 + o * 7.2, rx = 7.5 + o * 3.5;
+  m.setAttribute('ry', ry.toFixed(2)); m.setAttribute('rx', rx.toFixed(2));
+  $('mTongue').setAttribute('cy', (12 + ry * 0.55).toFixed(2));
+  $('mTongue').setAttribute('ry', (ry * 0.38).toFixed(2));
+  $('mTeeth').setAttribute('y', (12 - ry + 0.2).toFixed(2));
+  $('mTeeth').setAttribute('height', Math.min(2.4, ry * 0.45).toFixed(2));
+}
+let mouthLevel = 0;
+function mouthTick() {
+  const a = songEl();
+  if (a.paused || a.ended) { songUI(false); return; }
+  let level;
+  if (Song.an && Song.ctx && Song.ctx.state === 'running') {
+    // loudness in the voice band (≈300 Hz–3.4 kHz)
+    const bins = Song.an.frequencyBinCount, hz = Song.ctx.sampleRate / 2 / bins;
+    Song.an.getByteFrequencyData(Song.buf);
+    let s = 0, n = 0;
+    for (let i = Math.floor(300 / hz); i < Math.min(bins, Math.ceil(3400 / hz)); i++) { s += Song.buf[i]; n++; }
+    level = Math.max(0, Math.min(1, ((s / Math.max(1, n)) - 70) / 110));
+  } else {
+    // no analyser: syllable-like flapping driven by playback time
+    const t = a.currentTime;
+    level = Math.max(0, Math.sin(t * 13.5) * 0.55 + Math.sin(t * 5.1) * 0.35 + 0.15);
+  }
+  if (reducedMotion()) level = 0.35;
+  mouthLevel += (level - mouthLevel) * 0.45;
+  mouthSet(mouthLevel);
+  Song.raf = requestAnimationFrame(mouthTick);
+}
+function songAnalyser() {
+  try {
+    if (Song.ctx || !(window.AudioContext || window.webkitAudioContext)) return;
+    Song.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = Song.ctx.createMediaElementSource(songEl());
+    Song.an = Song.ctx.createAnalyser();
+    Song.an.fftSize = 1024;
+    Song.buf = new Uint8Array(Song.an.frequencyBinCount);
+    src.connect(Song.an); Song.an.connect(Song.ctx.destination);
+  } catch (e) { Song.an = null; }
+}
+function songToggle() {
+  const a = songEl();
+  if (!a.paused) { a.pause(); a.currentTime = 0; songUI(false); return; }
+  songAnalyser();                                   // only inside a tap, so the context may start
+  if (Song.ctx && Song.ctx.state === 'suspended') Song.ctx.resume().catch(() => {});
+  a.currentTime = 0;
+  const p = a.play();
+  if (p && p.then) p.then(() => songUI(true)).catch(() => songUI(false)); else songUI(true);
+}
+function songAutoplay() {
+  if (Song.tried) return; Song.tried = true;
+  if (!songWanted()) return;
+  const a = songEl();
+  let p; try { p = a.play(); } catch (e) { p = null; }
+  if (p && p.then) p.then(() => songUI(true)).catch(() => $('songBtn').classList.add('nudge'));
+}
+function songStop() { const a = songEl(); if (a && !a.paused) { a.pause(); a.currentTime = 0; } songUI(false); }
+
+/* ============================================================
+   DAILY RETURN: honest habit loop: a collectible tarot card for
+   every finished day, a Moon Shield that forgives one missed day.
+   No fake urgency, no guilt copy, nothing hidden.
+   ============================================================ */
+const DKEY = 'bestday.v1.deck';
+const GLYPH = {
+  moon: '<path d="M40 10a22 22 0 1 0 14 39A18 18 0 1 1 40 10z" fill="#ffd27a"/>',
+  sun: '<circle cx="32" cy="32" r="11" fill="#ffb020"/><g stroke="#ffd27a" stroke-width="3" stroke-linecap="round"><path d="M32 6v8M32 50v8M6 32h8M50 32h8M13 13l6 6M45 45l6 6M51 13l-6 6M19 45l-6 6"/></g>',
+  tabs: '<g fill="none" stroke="#ffd27a" stroke-width="3"><rect x="10" y="22" width="44" height="30" rx="4"/><path d="M14 22v-6h12v6M28 22v-6h12v6M42 22v-6h10v6"/></g>',
+  zz: '<g fill="none" stroke="#ffd27a" stroke-width="3.2" stroke-linejoin="round"><path d="M14 18h14L14 34h14M34 34h16L34 52h16"/></g>',
+  phone: '<rect x="20" y="8" width="24" height="44" rx="5" fill="none" stroke="#ffd27a" stroke-width="3"/><path d="M8 40h48v14H8z" fill="#2a2140" stroke="#ffb020" stroke-width="3"/>',
+  flame: '<path d="M32 6c4 12 16 16 16 30a16 16 0 0 1-32 0c0-8 5-12 8-16 1 6 4 8 6 8-2-8 0-16 2-22z" fill="#ffb020"/>',
+  pot: '<path d="M10 28h44l-4 22H14z" fill="#ffb020"/><g fill="#4ade80"><circle cx="24" cy="20" r="4"/><circle cx="36" cy="14" r="3"/><circle cx="42" cy="22" r="3.5"/></g>',
+  star: '<path d="M32 8l6 16 17 1-13 11 4 17-14-9-14 9 4-17L9 25l17-1z" fill="#ffd27a"/>',
+  cup: '<path d="M14 24h30v14a12 12 0 0 1-12 12h-6a12 12 0 0 1-12-12z" fill="#ffb020"/><path d="M44 28h4a6 6 0 0 1 0 12h-4" fill="none" stroke="#ffb020" stroke-width="3"/><path d="M22 18c0-4 4-4 4-8M32 18c0-4 4-4 4-8" stroke="#ffd27a" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
+  arrow: '<path d="M14 44c4-16 16-24 30-24" fill="none" stroke="#ffd27a" stroke-width="3.5" stroke-linecap="round"/><path d="M38 12l10 8-10 8" fill="none" stroke="#ffd27a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  square: '<rect x="12" y="16" width="40" height="30" rx="3" fill="none" stroke="#ffd27a" stroke-width="3"/><path d="M20 52h24" stroke="#ffb020" stroke-width="3.5" stroke-linecap="round"/>',
+  full: '<circle cx="32" cy="32" r="20" fill="#e9e1ff"/><circle cx="26" cy="27" r="4" fill="#c9bdf2"/><circle cx="38" cy="38" r="3" fill="#c9bdf2"/>',
+};
+const DECK = [
+  { id: 'owl', n: 'The Night Owl', g: 'moon', f: 'Your best ideas arrive after dinner. Let them.' },
+  { id: 'bird', n: 'The Early Bird', g: 'sun', f: 'The first hour is a superpower. Spend it on purpose.' },
+  { id: 'tabs', n: 'The Tab Hoarder', g: 'tabs', f: 'Forty tabs open, one task done. Close thirty-nine.' },
+  { id: 'snooze', n: 'The Snooze Button', g: 'zz', f: 'Nine more minutes never helped anyone. The cards checked.' },
+  { id: 'drawer', n: 'The Phone in the Drawer', g: 'phone', f: 'Out of sight, out of scroll.' },
+  { id: 'dragon', n: 'The Deadline Dragon', g: 'flame', f: 'Scary until you hit it with fifteen minutes.' },
+  { id: 'cauldron', n: 'The Cauldron of Admin', g: 'pot', f: 'Boring tasks, boiled down to one pass.' },
+  { id: 'tiny', n: 'The Tiny Win', g: 'star', f: 'Small spells still count as magic.' },
+  { id: 'coffee', n: 'The Second Coffee', g: 'cup', f: 'A fine potion. A terrible plan.' },
+  { id: 'comeback', n: 'The Comeback', g: 'arrow', f: 'Fell off the broom? Climb back on tomorrow.' },
+  { id: 'desk', n: 'The Clean Desk', g: 'square', f: 'An empty desk is an open door.' },
+  { id: 'fullmoon', n: 'The Full Moon Streak', g: 'full', f: 'Seven days of magic. The witch is impressed.', rare: true },
+];
+function loadDeck() {
+  try { const d = JSON.parse(storeGet(DKEY) || 'null'); if (d && Array.isArray(d.have)) return { have: d.have.filter(id => DECK.some(c => c.id === id)) }; } catch (e) {}
+  return { have: [] };
+}
+function saveDeck() { storeSet(DKEY, JSON.stringify({ v: 1, have: S.deck.have })); }
+function drawCard(complete, streak) {
+  const have = new Set(S.deck.have);
+  let card;
+  if (complete && streak > 0 && streak % 7 === 0 && !have.has('fullmoon')) card = DECK.find(c => c.id === 'fullmoon');
+  else if (!complete && !have.has('comeback')) card = DECK.find(c => c.id === 'comeback');
+  else {
+    const pool = DECK.filter(c => !c.rare && c.id !== 'comeback' && !have.has(c.id));
+    const from = pool.length ? pool : DECK.filter(c => !c.rare && c.id !== 'comeback');
+    card = from[Math.floor(Math.random() * from.length)];
+  }
+  const fresh = !have.has(card.id);
+  if (fresh) { S.deck.have.push(card.id); saveDeck(); }
+  return { card, fresh };
+}
+function renderCard(draw) {
+  const t = $('tarot');
+  t.classList.remove('flip'); t.classList.toggle('rare', !!draw.card.rare);
+  $('tGlyph').innerHTML = GLYPH[draw.card.g];
+  $('tName').textContent = draw.card.n;
+  $('tFort').textContent = draw.card.f;
+  $('deckN').textContent = draw.fresh ? `New card. Your deck: ${S.deck.have.length} of ${DECK.length}` : `Already in your deck (${S.deck.have.length} of ${DECK.length}). She still likes it.`;
+  $('deckGrid').innerHTML = DECK.map(c => S.deck.have.includes(c.id) ? `<div class="have">${esc(c.n)}</div>` : '<div>?</div>').join('');
+  setTimeout(() => t.classList.add('flip'), reducedMotion() ? 0 : 650);
+}
+
+/* Moon Shield: earned at every 7-day streak (hold up to 2); saves the streak once */
+function earnShield(streak) { if (streak > 0 && streak % 7 === 0) S.shields = Math.min(2, (S.shields || 0) + 1); }
+
+/* ============================================================
+   ADS: house ads inside this prototype. On your own domain set
+   mode to 'adsense' with your publisher and slot ids. AdSense cannot
+   load inside a sandboxed preview (outside scripts are blocked).
+   EU/UK visitors need a Google-certified consent banner first.
+   ============================================================ */
+const ADS = { mode: 'house', client: 'ca-pub-0000000000000000', slots: { preview: '', done: '' } };
+const HOUSE_ADS = [
+  { t: 'The Last Boar', d: 'A 3D game by the maker of BestDay, on itch.io.', u: 'https://muntvanes.itch.io/thelastboar', cta: 'See it', art: 'boar' },
+  { t: 'Egg Crush', d: 'The newest game by the maker of BestDay.', u: 'https://muntvanes.itch.io', cta: 'See it', art: 'egg' },
+];
+const BOAR = '<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><ellipse cx="17" cy="19" rx="12" ry="9" fill="#8a5a2b"/><path d="M8 13l-3-6 7 4M26 13l3-6-7 4" fill="#6e4520"/><ellipse cx="17" cy="23" rx="5" ry="3.5" fill="#d9a46a"/><circle cx="12.5" cy="17" r="1.6" fill="#1a0f06"/><circle cx="21.5" cy="17" r="1.6" fill="#1a0f06"/><path d="M11 25c-2 1-3 0-3-2M23 25c2 1 3 0 3-2" stroke="#fff3dd" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
+const EGG = '<svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 2C8 2 3 13 3 21a12 12 0 0 0 24 0C27 13 22 2 15 2z" fill="#fff3dd"/><path d="M5 19l5 3 4-4 4 4 4-3 4 3" fill="none" stroke="#c98a3a" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+let adsScript = false;
+function renderAd(where) {
+  const box = $('ad-' + where); if (!box) return;
+  if (ADS.mode === 'adsense' && ADS.slots[where]) {
+    box.innerHTML = `<div class="lbl">Advertisement</div><ins class="adsbygoogle" data-ad-client="${esc(ADS.client)}" data-ad-slot="${esc(ADS.slots[where])}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
+    if (!adsScript) {
+      adsScript = true;
+      const s = document.createElement('script');
+      s.async = true; s.crossOrigin = 'anonymous';
+      s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(ADS.client);
+      s.onerror = () => { ADS.mode = 'house'; renderAd('preview'); renderAd('done'); };
+      document.head.appendChild(s);
+    }
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+    return;
+  }
+  const a = HOUSE_ADS[(S.day + (where === 'done' ? 1 : 0)) % HOUSE_ADS.length];
+  box.innerHTML = `<div class="lbl">Sponsored</div><a class="ad" href="${esc(a.u)}" target="_blank" rel="noopener"><span class="art">${a.art === 'egg' ? EGG : BOAR}</span><span><b>${esc(a.t)}</b><span>${esc(a.d)}</span></span><em>${esc(a.cta)}</em></a>`;
+}
+
+/* ============================================================
+   APP STATE + UI
+   ============================================================ */
+
+const S = {
+  day: 1,
+  history: [],          // [{low,high,completed,answers,sig}]
+  questions: [],        // active question list
+  answers: {},
+  qi: 0,
+  extraAsked: 0,
+  sig: null, score: null, tasks: null,
+  adjusted: false,
+  checked: new Set(),
+  startAt: null, tick: null,
+  profile: null,        // confirmed accounts only; persisted as site names
+  scan: null,           // transient scan state, never persisted
+  scanRun: 0,           // run token; incrementing cancels an in-flight scan
+  traits: { seen: 0, t: {} }, // tapped witch traits (persisted)
+  witch: null,          // today's witch state
+  baseSig: null,        // sig before witch traits; the score is computed from this
+  deck: { have: [] },   // collected tarot cards (persisted)
+  shields: 0,           // Moon Shields held
+};
+
+const $ = id => document.getElementById(id);
+
+/* cross-feature seams: a block registers a function here and the core calls it,
+   so blocks never have to edit each other.
+   RESET_HOOKS: fn() runs on Reset, to clear that block's state and storage.
+   GO_HOOKS: fn(id) runs after a screen is shown. */
+const RESET_HOOKS = [];
+const GO_HOOKS = [];
+/* the public address, used in share text; change it here when the domain changes */
+const SITE = { name: 'BestDay', url: 'https://bestdaypredictor.com' };
+/* how the optional profile step works: 'simulated' runs the made-up username scan (demo and tests) */
+const SHERLOCK = { mode: 'simulated' };
+
+/* storage that never throws (sandboxed frames may block it) */
+function storeGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+function storeSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+function storeDel(k) { try { window.localStorage.removeItem(k); } catch (e) {} }
+
+function saveProfile() {
+  if (S.profile) storeSet(PKEY, JSON.stringify({ v: 1, handle: S.profile.handle, sites: S.profile.accounts.map(a => a.site) }));
+}
+function loadProfile() {
+  try {
+    const raw = storeGet(PKEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (!d || d.v !== 1 || !Array.isArray(d.sites)) throw 0;
+    const nh = normHandle(d.handle);
+    if (!nh.ok) throw 0;
+    const names = [...new Set(d.sites.filter(n => typeof n === 'string'))];
+    const accs = names.map(n => SITES.find(s => s.name === n)).filter(Boolean).map(s => siteRec(s, nh.handle));
+    if (!accs.length) throw 0;
+    return buildProfile(nh.handle, accs);
+  } catch (e) { storeDel(PKEY); return null; }
+}
+function clearProfile() { S.profile = null; storeDel(PKEY); }
+
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
+  $(id).classList.add('on');
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+  if (id !== 's-scan') cancelScan();
+  if (S.witch && S.witch.pending && id !== (S.witch.pending.cp === 'reveal' ? 's-reveal' : 's-q')) dismissGuess();
+  const head = { 's-scan': 'scanH', 's-confirm': 'cH', 's-profile': 'pH' }[id];
+  if (head) setTimeout(() => $(head).focus({ preventScroll: true }), 60);
+  if (id === 's-handle') { validateHandle(); setTimeout(() => $('hIn').focus(), 60); }
+  if (id === 's-profile') renderProfile();
+  if (id !== 's-welcome') songStop();
+  if (id === 's-preview') renderAd('preview');
+  if (id === 's-preview') renderPreview();
+  if (id === 's-active') renderActive();
+  GO_HOOKS.forEach(fn => { try { fn(id); } catch (e) {} });
+}
+
+/* ---------- welcome ---------- */
+$('tc').addEventListener('change', e => { $('beginBtn').disabled = !e.target.checked; });
+
+function begin() {
+  if (S.profile) go('s-profile'); else go('s-handle');
+}
+
+function startQuestions() {
+  S.questions = buildDay1Questions(S.profile);
+  S.qi = 0; S.answers = {}; S.extraAsked = 0; S.adjusted = false;
+  S.witch = newWitchDay();
+  renderQ(); go('s-q');
+  witchOpen();
+}
+
+/* opening line + the 'open' guess for returning people */
+function witchOpen() {
+  setToggle(); setFace('idle'); showCombo(0); $('wExtra').textContent = '';
+  if (isReturning()) {
+    const line = openerLine();
+    if (line) say(line);
+    witchCheckpoint('open');
+  } else say("Answer honestly. I'll make a few guesses about you along the way.");
+}
+
+/* ---------- handle ---------- */
+function validateHandle() {
+  const v = normHandle($('hIn').value);
+  $('hErr').textContent = v.err;
+  $('hGo').disabled = !v.ok;
+  $('hGo').textContent = v.ok ? `Check sites for @${v.handle}` : 'Check sites for @…';
+  return v;
+}
+$('hIn').addEventListener('input', validateHandle);
+$('hIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('hGo').disabled) startScan(); });
+
+/* ---------- scan ---------- */
+function logLine(cls, text) {
+  const d = document.createElement('div');
+  d.className = cls; d.textContent = text;
+  $('scanLog').appendChild(d);
+  $('scanLog').scrollTop = $('scanLog').scrollHeight;
+}
+function cancelScan() { S.scanRun++; }
+function skipScan() { if (S.scan && S.scan.ctl) S.scan.ctl.fast = true; }
+
+async function startScan() {
+  const v = validateHandle();
+  if (!v.ok) return;
+  go('s-scan');
+  const run = ++S.scanRun;
+  const ctl = { fast: false, cancelled: false, run };
+  S.scan = { handle: v.handle, results: [], done: false, ctl };
+  $('scanH').textContent = 'Looking for @' + v.handle;
+  $('scanLog').textContent = '';
+  $('scanFill').style.width = '0%';
+  $('scanSt').textContent = ''; $('scanDone').textContent = '';
+  logLine('info', `[*] Checking username ${v.handle} on:`);
+  let k = 0;
+  const res = await runSherlock(v.handle, { ctl, onProgress: p => {
+    if (run !== S.scanRun) return;
+    if (p.found) { k++; logLine('hit', `[+] ${p.site}: ${p.url}`); }
+    $('scanFill').style.width = (p.i / p.n * 100) + '%';
+    $('scanSt').textContent = `Checking ${p.site}… · ${p.i} of ${p.n} · ${k} found`;
+  } });
+  if (!res || run !== S.scanRun) return;
+  logLine('info', `[*] Search completed with ${res.length} results`);
+  $('scanSt').textContent = `Done · ${SITES.length} of ${SITES.length} checked · ${res.length} found`;
+  $('scanDone').textContent = `Scan done. ${res.length} found.`;
+  S.scan.results = res; S.scan.done = true;
+  if (!ctl.fast) await sleep(500);
+  if (run !== S.scanRun) return;
+  renderConfirm(false);
+  go('s-confirm');
+}
+
+/* ---------- confirm ---------- */
+function renderConfirm(keepPicks) {
+  const { handle: h, results: res } = S.scan;
+  const k = res.length;
+  const pre = new Set(keepPicks && S.profile ? S.profile.accounts.map(a => a.site) : []);
+  S.scan.zero = k === 0;
+  if (!k) {
+    $('cH').textContent = `No accounts found for @${h}.`;
+    $('cP').textContent = "That's fine, you'll get the standard questions. If you use a different username elsewhere, try that.";
+    $('cList').innerHTML = '';
+  } else {
+    $('cH').textContent = `Found ${k} account${k > 1 ? 's' : ''} named @${h}. Which are yours?`;
+    $('cP').textContent = 'Same username ≠ same person. Someone else may own some of these. Tick only the ones that are you. ' + (pre.size ? 'Your earlier picks are ticked.' : 'Nothing is ticked for you.');
+    $('cList').innerHTML = res.map((r, i) =>
+      `<label class="chk"><input type="checkbox" value="${i}"${pre.has(r.site) ? ' checked' : ''}><span><b>${esc(r.site)}</b> · ${esc(CATS[r.category].label)}<span class="tiny url">${esc(r.url)}</span></span></label>`).join('');
+  }
+  updConfirmBtn();
+}
+function pickedAccounts() {
+  return [...$('cList').querySelectorAll('input:checked')].map(x => S.scan.results[+x.value]).filter(Boolean);
+}
+function updConfirmBtn() {
+  const n = pickedAccounts().length;
+  $('cGo').textContent = S.scan.zero ? 'Continue with the standard questions'
+    : n ? `Build my profile from ${n} account${n > 1 ? 's' : ''}`
+    : S.profile ? 'Remove my profile and continue' : 'None of these are me, continue';
+  $('cKeep').style.display = S.profile ? '' : 'none';
+}
+$('cList').addEventListener('change', updConfirmBtn);
+
+function confirmAccounts() {
+  const picks = pickedAccounts();
+  if (!picks.length) { clearProfile(); startQuestions(); return; }
+  S.profile = buildProfile(S.scan.handle, picks);
+  saveProfile();
+  go('s-profile');
+}
+function retryHandle() {
+  $('hIn').value = '@' + ((S.scan && S.scan.handle) || (S.profile && S.profile.handle) || '');
+  go('s-handle');
+}
+function changeAccounts() {
+  const h = S.profile.handle;
+  S.scan = { handle: h, results: simulateFound(h), done: true };
+  renderConfirm(true);
+  go('s-confirm');
+}
+function removeProfile() { clearProfile(); startQuestions(); }
+
+/* ---------- profile card ---------- */
+function renderProfile() {
+  const p = S.profile;
+  if (!p) return;
+  const n = p.accounts.length;
+  $('pH').textContent = `@${p.handle} · ${n} confirmed account${n > 1 ? 's' : ''}`;
+  $('pCats').innerHTML = p.cats.map(c => {
+    const C = CATS[c.id];
+    const trait = c.id === 'music' && p.musicMaker ? C.makerTrait : C.trait;
+    return `<div class="cat"><span class="cl">${esc(c.label)}</span> <span class="cs">· ${esc(c.sites.join(', '))}</span><span class="ct">${esc(trait)}</span></div>`;
+  }).join('');
+  const day1 = buildDay1Questions(p);
+  $('pAsk').innerHTML = day1.filter(q => q.card).map(q => `<li>${esc(q.card)}</li>`).join('');
+  const risks = CAT_ORDER.filter(id => hasCat(p, id) && CATS[id].risk).map(id => CATS[id].risk);
+  $('pRisk').innerHTML = risks.map(r => `<li>${esc(r)}</li>`).join('');
+  $('pRiskWrap').style.display = risks.length ? '' : 'none';
+  $('pGo').textContent = `Start the questions (${day1.length})`;
+}
+
+/* ---------- questions ---------- */
+function renderQ() {
+  const q = S.questions[S.qi];
+  const total = S.questions.length;
+  $('prog').innerHTML = S.questions.map((_, i) =>
+    `<i class="${i < S.qi ? 'done' : i === S.qi ? 'now' : ''}"></i>`).join('');
+  $('qNum').textContent = `Question ${S.qi + 1} of ${total}`;
+  $('qDay').textContent = [S.day > 1 ? `Day ${S.day}` : '', q.src ? 'From your ' + q.src : ''].filter(Boolean).join(' · ');
+  $('qText').textContent = q.q;
+  $('qHint').textContent = q.hint;
+  if (!reducedMotion()) { retrigger($('qText'), 'rise'); retrigger($('qHint'), 'rise'); }
+  const prev = S.answers[q.key] || '';
+  $('qIn').value = prev;
+  $('backBtn').style.visibility = S.qi === 0 ? 'hidden' : 'visible';
+  $('nextBtn').textContent = S.qi === total - 1 ? 'See my prediction' : 'Next';
+  updCount();
+  setTimeout(() => { if ($('oracle').hidden) $('qIn').focus(); }, 60);
+}
+
+function updCount() {
+  const v = $('qIn').value, n = v.length;
+  const el = $('qCount');
+  el.textContent = `${n} / 280`;
+  el.className = 'n' + (n >= 280 ? ' max' : n > 240 ? ' warn' : '');
+  $('qWarn').textContent = n >= 280 ? 'That is the limit. Say the important part.' : '';
+  $('nextBtn').disabled = v.trim().length < 2;
+}
+$('qIn').addEventListener('input', updCount);
+$('qIn').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !$('nextBtn').disabled) nextQ();
+});
+
+function prevQ() {
+  if (S.qi <= 0) return;
+  if (S.witch && S.witch.pending) { dismissGuess(); S.qi--; renderQ(); return; } // don't save over an answer
+  S.answers[S.questions[S.qi].key] = $('qIn').value; S.qi--; renderQ();
+}
+
+function nextQ() {
+  if (S.witch && S.witch.pending) dismissGuess();
+  const idx = S.qi, key = S.questions[idx].key, text = $('qIn').value.trim();
+  S.answers[key] = text;
+  if (S.witch) witchAnswer(idx, key, text);
+  if (S.qi < S.questions.length - 1) {
+    S.qi++; renderQ();
+    if (idx === 2) witchCheckpoint('q3'); else if (idx === 5) witchCheckpoint('q6');
+  }
+  else analyze();
+}
+
+function autofill() {
+  if ($('s-handle').classList.contains('on')) { $('hIn').value = '@' + DEMO_HANDLE; validateHandle(); return; }
+  if (S.witch && S.witch.pending) return;
+  if (!$('s-q').classList.contains('on') || !S.questions[S.qi]) return;
+  const bank = {
+    trainPlan: 'Easy 5k at 7am, then stretch.',
+    gameCutoff: 'Usually I play till 1am. Tomorrow PC off at 10:30pm.',
+    practiceSlot: 'Duolingo after coffee, 10 minutes.',
+    readSlot: 'Project Hail Mary, 20 min before bed.',
+    puzzleCap: 'Trap, honestly. Two games max, after lunch.',
+    musicFocus: 'Lo-fi with no lyrics. It helps.',
+    wake: 'Usually up around 7:30. Slept maybe 6 hours, woke up twice.',
+    keystone: 'Finish the slides for the Thursday client presentation.',
+    freeHours: 'About 4 hours that are actually mine, after work.',
+    obstacles: 'YouTube mostly. I sit down to work and lose an hour before I notice.',
+    peakTime: 'Sharp in the morning until about 11. I crash hard around 3pm.',
+    avoiding: 'Calling the bank about the loan paperwork. Been two weeks.',
+    feeling: 'Like I got ahead for once instead of just keeping up.',
+    keystoneResult: 'Got about half of it done. Stopped when the calls started.',
+    avoidanceResult: 'I did fifteen minutes. Less awful than I expected.',
+    obstacleResult: 'Yeah, right after lunch. Around 1:30.',
+    breakPoint: 'Around 2pm, after a long meeting. Never got going again.',
+    wild: 'Fair, honestly. I plan like someone who sleeps eight hours.',
+  };
+  const k = S.questions[S.qi].key;
+  $('qIn').value = (bank[k] || 'Not sure, honestly.').slice(0, 280);
+  updCount(); $('qIn').focus();
+}
+
+/* ---------- analyze ---------- */
+function analyze() {
+  const lines = [
+    `Parsing ${Object.keys(S.answers).length} answers…`,
+    ...(S.profile ? [`Folding in your ${S.profile.accounts.length} confirmed account${S.profile.accounts.length > 1 ? 's' : ''}…`] : []),
+    'Reading energy, clarity, capacity, friction…',
+    'Checking how specific you were about the hard thing…',
+    S.day > 1 ? `Comparing against your last ${S.history.length} day${S.history.length > 1 ? 's' : ''}…` : 'No history yet, so this is a cold read…',
+    'Putting a number on tomorrow…',
+  ];
+  $('thinkList').innerHTML = lines.map((l, i) =>
+    `<div style="animation-delay:${i * 0.26}s">${l}</div>`).join('');
+  go('s-think');
+
+  setTimeout(() => {
+    if (!$('s-think').classList.contains('on')) return; // reset or navigation happened meanwhile
+    const base = applyProfile(extractSignals(S.answers, S.history), S.profile, S.answers);
+    S.baseSig = base;
+    S.score = computeScore(base, S.history);        // the witch never moves the score
+    S.sig = applyTraits(base, S.traits, S.answers, S.profile);
+    if (!S.witch.counted) { S.traits.seen++; S.witch.counted = true; saveTraits(); }
+    const asked = S.questions.length;
+    if (needsMoreQuestions(S.sig, S.score, asked) && S.extraAsked === 0) showMore();
+    else { S.tasks = buildTasks(S.sig, S.answers); reveal(); }
+  }, 1900);
+}
+
+function showMore() {
+  const s = S.sig, sc = S.score;
+  let reason;
+  if (sc.raw < 24) reason = `Right now I'd have to tell you tomorrow lands near ${sc.low}%, and that number is close to the floor. Before I hand you a plan built on a reading that grim, I want to check I'm reading you correctly and not just reading a bad night.`;
+  else if (s.vagueRatio > 0.45) reason = `Most of your answers were short enough that I'm filling in the gaps myself. My confidence is sitting at ${Math.round(sc.conf * 100)}%. I'd rather ask than guess.`;
+  else reason = `My confidence is ${Math.round(sc.conf * 100)}%, which is not enough to lock a plan you can't change. A few more specifics and the prediction gets a lot sharper.`;
+  $('moreP').textContent = reason;
+  $('moreUsed').textContent = S.questions.length;
+  const n = Math.min(4, 20 - S.questions.length);
+  $('moreBtn').textContent = `Answer ${n} more`;
+  go('s-more');
+}
+
+function startExtra() {
+  const n = Math.min(4, 20 - S.questions.length);
+  const extra = FOLLOWUPS.filter(f => !(f.key in S.answers)).slice(0, n);
+  S.extraAsked = extra.length;
+  S.qi = S.questions.length;
+  S.questions = S.questions.concat(extra);
+  renderQ(); go('s-q');
+}
+
+/* ---------- reveal ---------- */
+function reveal() {
+  const sc = S.score;
+  $('revDay').textContent = S.day === 1 ? "Tomorrow's forecast" : `Day ${S.day} forecast`;
+  $('scoreV').textContent = `${sc.low}–${sc.high}%`;
+  const mid = (sc.low + sc.high) / 2;
+  $('arc').style.strokeDashoffset = 528 - 528 * (mid / 100);
+  // arc colour tracks the forecast, so a low number never looks like a green light
+  const pal = mid >= 58 ? ['#7ad9a0', '#4ade80'] : mid >= 38 ? ['#ffc861', '#ffb020'] : ['#f4949e', '#e8646f'];
+  $('g0').setAttribute('stop-color', pal[0]);
+  $('g1').setAttribute('stop-color', pal[1]);
+  $('scoreV').style.color = pal[1];
+
+  const prev = S.history[S.history.length - 1];
+  let tag = '';
+  if (prev) {
+    const d = sc.low - prev.low;
+    if (d > 0) tag = `<span class="tag up">▲ up ${d} points on yesterday</span>`;
+    else if (d === 0) tag = `<span class="tag">level with yesterday</span>`;
+    else tag = `<span class="tag dn">▼ down ${-d} points${sc.floored ? ' (floor held the fall)' : ''}</span>`;
+  } else tag = `<span class="tag">first reading · confidence ${Math.round(sc.conf * 100)}%</span>`;
+  $('revTag').innerHTML = tag;
+
+  let txt;
+  if (sc.low >= 60) txt = `If nothing goes wrong and you run the plan below, tomorrow lands around ${sc.low}–${sc.high}% of a genuinely good day. That is a strong forecast. The conditions are on your side, so the only real risk is you not showing up for them.`;
+  else if (sc.low >= 40) txt = `If nothing goes wrong and you run the plan below, tomorrow lands around ${sc.low}–${sc.high}%. Solid, unspectacular, and better than most days get. The plan is built to protect the parts that are already working.`;
+  else txt = `If nothing goes wrong and you run the plan below, tomorrow lands around ${sc.low}–${sc.high}%. That is low, and it is mostly not about effort. You are short on ${weakest(S.sig)}. The plan below is deliberately small. Small and finished beats ambitious and abandoned.`;
+  if (S.day > 1) txt += ` I know ${S.history.length} day${S.history.length > 1 ? 's' : ''} of your patterns now, which is worth about ${Math.round(sc.knowledge)} points of this.`;
+  $('revText').textContent = txt;
+
+  const P = sc.parts;
+  const rows = [
+    ['Energy', P.energy], ['Clarity', P.clarity], ['Free time', P.capacity],
+    ['Friction', P.drag], ['Drive', P.drive], ['Detail given', P.depth],
+    ['Streak', P.momentum], ['What I know', P.knowledge],
+  ];
+  $('bars').innerHTML =
+    `<div class="bar"><span class="k">Baseline</span><span class="t"></span><span class="v">40</span></div>` +
+    rows.map(([k, v]) => {
+      const w = Math.min(Math.abs(v) / 18 * 50, 50);
+      const cls = v >= 0 ? 'pos' : 'neg';
+      const style = v >= 0 ? `left:50%;width:${w}%` : `left:${50 - w}%;width:${w}%`;
+      return `<div class="bar"><span class="k">${k}</span><span class="t"><i class="${cls}" style="${style}"></i></span><span class="v">${v >= 0 ? '+' : ''}${v.toFixed(1)}</span></div>`;
+    }).join('') +
+    `<div class="bar" style="border-top:1px solid var(--line);margin-top:6px;padding-top:9px"><span class="k" style="color:var(--txt)">Raw score</span><span class="t"></span><span class="v" style="color:var(--txt)">${sc.raw}</span></div>`;
+
+  $('rSay').textContent = '';
+  renderReading();
+  go('s-reveal');
+  const day = S.day;
+  setTimeout(() => {
+    if (S.day !== day || !$('s-reveal').classList.contains('on')) return;
+    if (witchCheckpoint('reveal')) return;
+  }, reducedMotion() ? 600 : 3000);
+}
+
+function weakest(s) {
+  const c = [['energy', s.energy + 1], ['a clear target', s.clarity], ['free hours', s.capacity], ['protection from distraction', 1 - s.drag], ['motivation', (s.drive + 1) / 2]];
+  c.sort((a, b) => a[1] - b[1]);
+  return c[0][0];
+}
+
+/* ---------- preview / adjust ---------- */
+function renderPreview() {
+  $('prevH').textContent = S.adjusted ? 'Rebuilt around your note.' : 'Built from what you told me.';
+  $('adjBtn').style.display = S.adjusted ? 'none' : '';
+  $('adjNote').innerHTML = S.adjusted
+    ? 'That was your one adjustment. Accepting locks the plan and the percentage for the day.'
+    : 'Last chance to change anything. Once you accept, the plan and the percentage are locked until the day is over.';
+  $('prevTasks').innerHTML = S.tasks.map(t => taskHTML(t, false, false)).join('');
+}
+
+$('adjIn').addEventListener('input', e => {
+  const n = e.target.value.length;
+  const el = $('adjCount');
+  el.textContent = `${n} / 280`;
+  el.className = 'n' + (n >= 280 ? ' max' : n > 240 ? ' warn' : '');
+  $('adjGo').disabled = e.target.value.trim().length < 3;
+});
+
+function applyAdjust() {
+  S.tasks = adjustTasks(S.tasks, $('adjIn').value, S.sig);
+  S.adjusted = true;
+  go('s-preview');
+}
+
+function taskHTML(t, interactive, done) {
+  return `<div class="task ${interactive ? 'clickable' : 'locked'} ${done ? 'done' : ''}" ${interactive ? `onclick="toggle('${t.id}')"` : ''}>
+    <span class="box">✓</span>
+    <span><span class="tm">${esc(t.time)}</span><span class="ti">${esc(t.title)}</span><span class="wy">${esc(t.why)}</span>${sciHTML(t.tag)}</span>
+    <span class="w">${t.weight}%</span>
+  </div>`;
+}
+/* the study behind a task, when the learning block is present. Display only: the task itself is not changed */
+function sciHTML(tag) {
+  let s = null;
+  try { s = (typeof Learn === 'object' && Learn && typeof Learn.science === 'function') ? Learn.science(tag) : null; } catch (e) {}
+  return s ? `<span class="sci">${esc(s)}</span>` : '';
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+/* ---------- start the day ---------- */
+function beginDay(tomorrow) {
+  S.tasks.forEach((t, i) => t.id = 't' + i);
+  S.checked = new Set();
+  if (tomorrow) {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    d.setHours(S.sig.wakeHour, 0, 0, 0);
+    S.startAt = d;
+    $('timer').classList.add('on');
+    if (S.tick) clearInterval(S.tick);
+    S.tick = setInterval(renderTimer, 1000);
+    renderTimer();
+  } else {
+    S.startAt = null;
+    $('timer').classList.remove('on');
+    if (S.tick) clearInterval(S.tick);
+  }
+  go('s-active');
+}
+
+function renderTimer() {
+  if (!S.startAt) return;
+  let ms = S.startAt - new Date();
+  if (ms <= 0) { $('cd').textContent = 'Go'; $('cdAt').textContent = 'Your block has started.'; return; }
+  const h = Math.floor(ms / 3.6e6), m = Math.floor(ms % 3.6e6 / 6e4), s = Math.floor(ms % 6e4 / 1000);
+  $('cd').textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  $('cdAt').textContent = 'Starts ' + S.startAt.toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+}
+function nudge(min) { if (!S.startAt) return; S.startAt = new Date(S.startAt.getTime() + min * 6e4); renderTimer(); }
+function startNow() { S.startAt = new Date(Date.now() + 1000); renderTimer(); setTimeout(() => { $('timer').classList.remove('on'); clearInterval(S.tick); }, 1400); }
+
+/* ---------- active day ---------- */
+function renderActive() {
+  $('livePred').textContent = `${S.score.low}–${S.score.high}%`;
+  $('actTasks').innerHTML = S.tasks.map(t => taskHTML(t, true, S.checked.has(t.id))).join('');
+  const banked = S.tasks.filter(t => S.checked.has(t.id)).reduce((a, t) => a + t.weight, 0);
+  const real = Math.round(S.score.high * banked / 100);
+  $('liveNow').textContent = `${real}%`;
+  const all = S.checked.size === S.tasks.length;
+  $('finishBtn').textContent = all ? 'Bank the day' : 'End my day';
+  $('finishBtn').className = all ? 'primary' : 'ghost';
+  $('lockNote').innerHTML = all
+    ? '<b>Everything is checked.</b> Bank it and the streak goes up.'
+    : `Locked. ${S.tasks.length - S.checked.size} left. You can't edit the plan or the percentage until the day is done. That's the whole mechanic.`;
+  $('lockNote').className = all ? 'note mint' : 'note rose';
+}
+
+function toggle(id) {
+  if (S.checked.has(id)) S.checked.delete(id); else S.checked.add(id);
+  renderActive();
+}
+
+/* ---------- finish ---------- */
+const TIERS = [
+  { d: 30, n: 'Locked In',   g: '★', c: '#a78bfa' },
+  { d: 14, n: 'Fortnight',   g: '◆', c: '#4ade80' },
+  { d: 7,  n: 'Week One',    g: '✦', c: '#ffb020' },
+  { d: 3,  n: 'Momentum',    g: '▲', c: '#e2e8f0' },
+  { d: 1,  n: 'First Light', g: '●', c: '#d19a5c' },
+];
+
+function finishDay() {
+  const complete = S.checked.size === S.tasks.length;
+  const banked = S.tasks.filter(t => S.checked.has(t.id)).reduce((a, t) => a + t.weight, 0);
+  const real = Math.round(S.score.high * banked / 100);
+
+  const before = streakOf(S.history);
+  const shielded = !complete && before > 0 && S.shields > 0;
+  if (shielded) S.shields--;
+  S.history.push({ low: S.score.low, high: S.score.high, completed: complete, shielded, answers: S.answers, sig: S.sig, actual: real });
+
+  const st = streakOf(S.history);
+  if (complete) earnShield(st);
+  renderCard(drawCard(complete, st));
+  renderAd('done');
+  const tier = TIERS.find(t => st >= t.d) || TIERS[TIERS.length - 1];
+
+  if (complete) {
+    $('medal').style.color = tier.c;
+    $('medal').style.background = `radial-gradient(circle at 35% 28%, ${tier.c}38, ${tier.c}0d 62%, transparent)`;
+    $('medal').style.border = `1px solid ${tier.c}55`;
+    $('medal').style.boxShadow = `0 0 44px ${tier.c}30`;
+    $('medalG').textContent = tier.g;
+    $('medalG').style.color = tier.c;
+    $('doneH').textContent = `${tier.n}, day ${st}`;
+    $('doneP').textContent = `You predicted ${S.score.low}–${S.score.high}% and ran the whole plan. Streak is ${st} day${st > 1 ? 's' : ''}. Trophy design is a placeholder. This is where the real reward art goes.`;
+    $('doneNote').className = 'note mint';
+    $('doneNote').innerHTML = `Tomorrow I'll ask sharper questions, built on what you just told me, not the generic seven. Target is to beat ${S.score.low}%. It won't always go up, but it can't fall more than 10 points in a day.`;
+  } else {
+    $('medal').style.color = '#4a5163';
+    $('medal').style.background = 'radial-gradient(circle at 35% 28%, #4a516330, transparent 62%)';
+    $('medal').style.border = '1px solid #33394a';
+    $('medal').style.boxShadow = 'none';
+    $('medalG').textContent = '○'; $('medalG').style.color = '#4a5163';
+    $('doneH').textContent = shielded ? 'Moon Shield used.' : 'Streak reset.';
+    $('doneP').textContent = `You banked ${real}% against a ${S.score.low}–${S.score.high}% forecast, with ${S.tasks.length - S.checked.size} item${S.tasks.length - S.checked.size > 1 ? 's' : ''} left. No trophy today.`;
+    $('doneNote').className = 'note rose';
+    $('doneNote').innerHTML = shielded
+      ? `Your shield took the hit, so your ${st}-day streak survives. Tomorrow's questions will dig into where this one broke.`
+      : `The streak is gone, but the data isn't. Tomorrow's questions will dig into where this one broke. That's usually worth more than a clean day.`;
+  }
+  renderStreak();
+  $('timer').classList.remove('on');
+  if (S.tick) clearInterval(S.tick);
+  go('s-done');
+}
+
+function renderStreak() {
+  const st = streakOf(S.history);
+  $('streak').classList.toggle('on', S.history.length > 0);
+  $('streakN').textContent = st === 0 ? 'reset' : `${st} day${st > 1 ? 's' : ''}`;
+  $('streak').style.opacity = st === 0 ? .55 : 1;
+  $('shieldN').textContent = S.shields ? `· ${S.shields} shield${S.shields > 1 ? 's' : ''}` : '';
+}
+
+/* ---------- next day ---------- */
+function nextDay() {
+  S.day++;
+  S.questions = buildPersonalQuestions(S.history, S.day, S.profile);
+  S.qi = 0; S.answers = {}; S.extraAsked = 0; S.adjusted = false; S.checked = new Set();
+  S.witch = newWitchDay();
+  renderQ(); go('s-q');
+  witchOpen();
+}
+
+function reset() {
+  Object.assign(S, { day: 1, history: [], questions: [], answers: {}, qi: 0, extraAsked: 0, sig: null, score: null, tasks: null, adjusted: false, checked: new Set(), startAt: null });
+  if (S.tick) clearInterval(S.tick);
+  $('timer').classList.remove('on');
+  $('streak').classList.remove('on');
+  $('tc').checked = false; $('beginBtn').disabled = true;
+  $('adjIn').value = ''; $('adjGo').disabled = true;
+  $('arc').style.strokeDashoffset = 528;
+  S.scanRun++; S.scan = null;
+  clearProfile();
+  $('hIn').value = ''; $('hErr').textContent = '';
+  $('cList').innerHTML = ''; $('scanLog').textContent = ''; $('scanDone').textContent = '';
+  clearTraits(); S.witch = newWitchDay(); S.baseSig = null;
+  S.shields = 0; S.deck = { have: [] }; storeDel(DKEY); songStop(); Song.tried = false;
+  closePanel(); $('wBub').hidden = true; $('wLine').textContent = ''; $('reading').hidden = true;
+  RESET_HOOKS.forEach(fn => { try { fn(); } catch (e) {} });
+  go('s-welcome');
+}
+
+/* @part learn-facts */
+/* @end learn-facts */
+/* @part learn-js */
+/* @end learn-js */
+
+S.profile = loadProfile();
+S.traits = loadTraits();
+S.witch = newWitchDay();
+S.deck = loadDeck();
+$('songAuto').checked = songWanted();
+$('songAuto').addEventListener('change', e => storeSet(SKEY, e.target.checked ? 'on' : 'off'));
+songEl().addEventListener('ended', () => songUI(false));
+songEl().addEventListener('error', () => { $('songBtn').disabled = true; $('songLbl').textContent = 'The witch is warming up her voice'; $('songBtn').classList.remove('nudge'); });
+if ($('s-welcome').classList.contains('on')) songAutoplay();
+$('oracle').addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.preventDefault(); dismissGuess(); return; }
+  if (e.key !== 'Tab') return;
+  const f = [...$('oracle').querySelectorAll('button, input:not([hidden])')].filter(x => x.offsetParent !== null || x === document.activeElement);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+</script>
+</body>
+</html>

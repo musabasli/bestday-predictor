@@ -1,0 +1,16 @@
+{
+  "name": "bestday-tests",
+  "private": true,
+  "description": "Checks for the BestDay page: jsdom tests (*.test.js), real-browser tests (e2e/*.e2e.js), screenshots and the helper scripts.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node run.js",
+    "unit": "node run.js --unit",
+    "e2e": "node run.js --e2e",
+    "shots": "node shot.js",
+    "song-env": "node song-envelope.js",
+    "splice": "node ../tools/splice.js",
+    "dist": "node ../tools/make-dist.js"
+  },
+  "devDependencies": { "jsdom": "^24.1.0", "playwright": "^1.48.0" }
+}

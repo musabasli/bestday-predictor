@@ -1,0 +1,6 @@
+# Text files are stored and checked out with LF line endings on every system: the tests and tools/splice.js expect LF.
+* text=auto eol=lf
+*.woff2 binary
+*.webp binary
+*.png binary
+*.mp3 binary

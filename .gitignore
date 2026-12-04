@@ -1,0 +1,8 @@
+tests/node_modules/
+tests/shots/
+dist/
+dist-test/
+tests/.tmp-gate-*/
+tests/.tmp-*
+index.b.html
+index.c.html
